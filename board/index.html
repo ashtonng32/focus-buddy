@@ -4,125 +4,330 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today board</title>
-<meta name="claude:search" content="A plain list of today's open Linear issues for one team, showing title, identifier, status and project. It reads the viewer's Linear connector and refreshes itself. It can be installed as a small desktop app. Also called a to-do board, daily task list or Linear today view.">
+<meta name="claude:search" content="A small sticky-note style daily task board for Linear. It lists today's tasks with a daily cap, lets you tick them done, check one out to work on and check it in with a time note, swap or pull in another task, and quickly capture a new one. It can be installed as a small floating desktop app with a hotkey. Also called a to-do board, daily focus list or time tracker.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar"]}</script>
 <style>
-  body { font: 15px/1.4 -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; color: #222; background: #fff; }
-  h1 { font-size: 18px; margin: 0 0 8px; }
-  ul { list-style: none; padding: 0; margin: 12px 0; }
-  li { padding: 8px 0; border-bottom: 1px solid #eee; }
-  .id { color: #666; font-size: 12px; margin-right: 6px; }
-  .meta { color: #666; font-size: 12px; }
-  #status, #install { margin: 8px 0; color: #555; }
-  button { font: inherit; padding: 4px 10px; }
-  pre { background: #f6f6f6; padding: 8px; overflow: auto; font-size: 11px; }
+  :root { color-scheme: light dark; --bg: light-dark(#fff6b8, #2b2a22); --card: light-dark(#fffdf0, #37352b); --ink: light-dark(#2a2618, #f0ecd8); --soft: light-dark(#6d6648, #b5ad8c); --line: light-dark(#e6dca0, #4a473a); --accent: light-dark(#3a5fb0, #8fb0f0); }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.4 -apple-system, system-ui, sans-serif; margin: 0 auto; padding: 14px; max-width: 420px; color: var(--ink); background: var(--bg); min-height: 100vh; }
+  body.busy main { pointer-events: none; opacity: .7; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; -webkit-app-region: drag; app-region: drag; }
+  header button, header a { -webkit-app-region: no-drag; app-region: no-drag; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 13px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+  button { font: inherit; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button.main { background: var(--accent); color: light-dark(#fff, #14203a); border-color: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .row.out { border: 2px solid var(--accent); }
+  .top { display: flex; gap: 10px; align-items: flex-start; }
+  .tick { width: 44px; min-width: 44px; padding: 0; border-radius: 50%; position: relative; }
+  .tick.on { background: var(--accent); border-color: transparent; }
+  .tick.on::after { content: ""; position: absolute; left: 16px; top: 9px; width: 8px; height: 16px; border: solid light-dark(#fff, #14203a); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .done .title { text-decoration: line-through; color: var(--soft); }
+  .meta { color: var(--soft); font-size: 13px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); color: var(--accent); text-decoration: none; background: var(--card); }
+  #msg { min-height: 20px; margin: 8px 0; color: var(--soft); font-size: 14px; }
+  form { display: flex; gap: 8px; margin: 12px 0; }
+  input[type=text] { flex: 1; min-width: 0; min-height: 44px; font: inherit; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  details { margin-top: 14px; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--soft); }
+  #diag { font-size: 10px; max-height: 120px; overflow: auto; white-space: pre-wrap; color: var(--soft); }
+  .picker { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; }
 </style>
 </head>
 <body>
-<h1>Today board (spike)</h1>
-<div id="install"></div>
-<div id="status">Loading...</div>
-<ul id="list"></ul>
+<header><h1>Today</h1><span id="tools"></span></header>
+<div id="msg" role="status">Loading...</div>
+<main>
+  <div id="out"></div>
+  <div id="pull"></div>
+  <h2 id="mainH">Today</h2><div id="main"></div>
+  <h2 id="fuH" hidden>Follow-ups</h2><div id="fu"></div>
+  <form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200"><button class="main" type="submit">Add</button></form>
+  <details id="shelf"><summary>I need a break</summary><div id="shelfList"></div></details>
+</main>
 <details><summary>Diagnostics</summary><pre id="diag"></pre></details>
 <script type="module">
 const CONFIG = {
   MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform"],
-  CAP: 5,
-  TEAM: "ASH",
-  LABEL: "Today",
-  OPEN_STATUSES: ["Backlog", "Ready", "In Progress"],
+  TAGS: { "Ops Platform": "SRI + Nimbus" },
+  CAP: 5, TEAM: "ASH", LABEL: "Today", SERVER: "Linear",
+  FOCUS_BUDDY_URL: "https://focus-buddy-lime.vercel.app",
+  SHORTCUT: "Alt+Shift+T",
 };
+const MAIN_STATUSES = ["Backlog", "Ready", "In Progress", "Done"];
+const FOLLOW_STATUSES = ["Blocked", "In Review"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $ = (id) => document.getElementById(id);
-const diag = (line) => { $("diag").textContent += line + "\n"; };
-const setStatus = (t) => { $("status").textContent = t; };
+const diag = (l) => { $("diag").textContent += l + "\n"; };
+const say = (t) => { $("msg").replaceChildren(document.createTextNode(t)); };
+const errCode = (e) => e?.code ?? "error";
+const hm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+const fullStamp = (d) => `${MON[d.getMonth()]} ${d.getDate()} ${hm(d)}`;
+const hasToday = (i) => (i.labels || []).includes(CONFIG.LABEL);
+const isMain = (i) => CONFIG.MAIN_PROJECTS.includes(i.project);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-function render(issues) {
-  const ul = $("list");
-  ul.replaceChildren();
-  for (const it of issues) {
-    const li = document.createElement("li");
-    const id = document.createElement("span"); id.className = "id"; id.textContent = it.id;
-    const title = document.createElement("span"); title.textContent = it.title;
-    const meta = document.createElement("div"); meta.className = "meta";
-    meta.textContent = `${it.status ?? "?"} · ${it.project ?? "no project"}`;
-    li.append(id, title, meta);
-    ul.appendChild(li);
+let mcp = null, S = { today: [], co: null }, busy = false;
+
+function friendly(e) {
+  switch (errCode(e)) {
+    case "approval_required": return "Linear needs your OK first. Press Connect Linear.";
+    case "needs_reauth": return "Reconnect Linear in claude.ai Settings > Connectors.";
+    case "server_not_connected": return "Linear isn't connected. Check claude.ai Settings > Connectors.";
+    case "not_in_manifest": case "blocked_by_policy": return "This page isn't allowed to do that in Linear.";
+    default: return "That didn't go through. Showing what Linear has now.";
+  }
+}
+const read = async (tool, input) => (await mcp.callTool(CONFIG.SERVER, tool, input, { cache: false })).payload;
+const write = (tool, input) => mcp.callTool(CONFIG.SERVER, tool, input, { cache: false });
+const issuesOf = (p) => (p && Array.isArray(p.issues) ? p.issues : []);
+const listIssues = async (args) => issuesOf(await read("list_issues", { team: CONFIG.TEAM, assignee: "me", limit: 100, ...args }));
+
+// Linear reads
+async function currentCycleId() {
+  const p = await read("list_cycles", { teamId: CONFIG.TEAM, type: "current" });
+  const c = Array.isArray(p) ? p[0] : null;
+  if (!c) throw Object.assign(new Error("no current cycle"), { code: "no_cycle" });
+  return c.id;
+}
+async function cycleReady() {
+  const cycle = await currentCycleId();
+  return (await listIssues({ state: "Ready", cycle })).filter((i) => isMain(i) && !hasToday(i));
+}
+async function findCheckedOut() {
+  const inProg = await listIssues({ state: "In Progress" });
+  for (const issue of inProg.slice(0, 6)) {
+    try {
+      const p = await read("list_comments", { issueId: issue.id, limit: 50, orderBy: "createdAt" });
+      const list = (Array.isArray(p?.comments) ? p.comments : [])
+        .filter((c) => c && typeof c.body === "string" && c.body.startsWith("Checked out") && c.id && c.createdAt)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const open = list[0] && !/checked in/i.test(list[0].body) ? list[0] : null;
+      if (open) return { issue, commentId: open.id, at: new Date(open.createdAt) };
+    } catch (e) { diag("comments skipped " + issue.id + " " + errCode(e)); }
+  }
+  return null;
+}
+
+async function load() {
+  if (!mcp) return;
+  try {
+    const [open, done, co] = await Promise.all([
+      listIssues({ label: CONFIG.LABEL }),
+      listIssues({ label: CONFIG.LABEL, state: "Done" }),
+      findCheckedOut(),
+    ]);
+    const seen = new Set();
+    S.today = [...open, ...done].filter((i) => !seen.has(i.id) && seen.add(i.id));
+    S.co = co;
+    $("msg").replaceChildren();
+    render();
+  } catch (e) {
+    diag("load " + errCode(e) + " " + (e?.message ?? ""));
+    if (errCode(e) === "approval_required") {
+      const b = el("button", "main", "Connect Linear");
+      b.onclick = () => { b.disabled = true; load(); };
+      $("msg").replaceChildren(document.createTextNode("Linear needs your OK first. "), b);
+    } else say(friendly(e));
   }
 }
 
-function errText(e) { return `${e?.code ?? "error"}: ${e?.message ?? e}`; }
+// Actions
+async function act(fn) {
+  if (busy) return;
+  busy = true; document.body.classList.add("busy");
+  try { await fn(); } catch (e) { diag("act " + errCode(e) + " " + (e?.message ?? "")); say(friendly(e)); }
+  finally { busy = false; document.body.classList.remove("busy"); await load(); }
+}
+const setState = (id, state) => write("save_issue", { id, state });
+const mainCount = () => S.today.filter((i) => MAIN_STATUSES.includes(i.status)).length;
+const allDone = () => { const m = S.today.filter((i) => MAIN_STATUSES.includes(i.status)); return m.length >= 1 && m.every((i) => i.status === "Done"); };
 
-async function startLinear() {
-  let mcp = null;
-  try { mcp = await claude.use("mcp"); } catch (e) { diag("use(mcp) threw " + errText(e)); }
-  if (!mcp) { setStatus("The Linear connector is not available in this view."); return; }
-  for (const t of ["list_issues", "list_comments", "list_cycles"]) {
-    mcp.describeTool("Linear", t)
-      .then((d) => diag(`describeTool ${t}: ${JSON.stringify(d.inputSchema)}`))
-      .catch((e) => diag(`describeTool ${t} failed: ${errText(e)}`));
-  }
-  mcp.watchTool("Linear", "list_issues",
-    { team: CONFIG.TEAM, label: CONFIG.LABEL, assignee: "me", limit: 100 },
-    (ev) => {
-      if (ev.type === "error") {
-        const c = ev.error?.code;
-        if (c === "needs_reauth") setStatus("Reconnect Linear in claude.ai Settings > Connectors.");
-        else if (c === "server_not_connected") setStatus("Linear isn't connected: check claude.ai Settings > Connectors.");
-        else if (c === "approval_required") setStatus("Linear needs your approval for this page.");
-        else setStatus("Could not load Linear: " + errText(ev.error));
-        diag("watch error " + JSON.stringify(ev.error));
-        return;
-      }
-      const p = ev.result.payload;
-      diag("payload keys: " + (p && typeof p === "object" ? Object.keys(p).join(",") : typeof p));
-      const all = (p && p.issues) || [];
-      if (all[0]) diag("first issue keys: " + Object.keys(all[0]).join(","));
-      const open = all.filter((i) => CONFIG.OPEN_STATUSES.includes(i.status));
-      render(open);
-      const when = ev.result.cache ? new Date(ev.result.cache.storedAt).toLocaleTimeString() : "just now";
-      setStatus(`${open.length} open Today issues (${all.length} labelled, ${p && p.hasNextPage ? "more pages" : "all loaded"}). Updated ${when}.`);
-    },
-    { refetchInterval: 60000 });
+async function checkIn(co, state) {
+  const now = new Date();
+  const mins = Math.max(0, Math.round((now - co.at) / 60000));
+  await setState(co.issue.id, state);
+  await write("save_comment", { id: co.commentId, body: `Checked out ${hm(co.at)} – checked in ${hm(now)} (${mins} min)` });
+  if (S.co && S.co.commentId === co.commentId) S.co = null;
+}
+async function checkOut(issue) {
+  if (S.co && S.co.issue.id !== issue.id) await checkIn(S.co, "Ready");
+  if (S.co && S.co.issue.id === issue.id) return;
+  await setState(issue.id, "In Progress");
+  await write("save_comment", { issueId: issue.id, body: "Checked out " + fullStamp(new Date()) });
+}
+async function tickDone(issue) {
+  if (S.co && S.co.issue.id === issue.id) return checkIn(S.co, "Done");
+  return setState(issue.id, "Done");
+}
+const hide = (issue) => write("save_issue", { id: issue.id, removeLabels: [CONFIG.LABEL] });
+async function addToday(issue, swap) {
+  if (!swap && mainCount() >= CONFIG.CAP && !allDone()) { say(`Today is full (${CONFIG.CAP}). Finish or swap one first.`); return; }
+  await write("save_issue", { id: issue.id, addLabels: [CONFIG.LABEL] });
+}
+async function pullOne() {
+  if (!allDone()) return;
+  const pick = (await cycleReady())[0];
+  if (!pick) { say("No Ready issue left in this cycle's main projects."); return; }
+  await addToday(pick, true);
+  say(`Added ${pick.id}.`);
+}
+async function swapTo(old, next) {
+  if (S.co && S.co.issue.id === old.id) await checkIn(S.co, "Ready");
+  const upd = { id: old.id, removeLabels: [CONFIG.LABEL] };
+  if (old.status === "In Progress") upd.state = "Ready";
+  await write("save_issue", upd);
+  await addToday(next, true);
+}
+async function capture(title) {
+  await write("save_issue", { team: CONFIG.TEAM, title, assignee: "me", state: "Backlog" });
+  say("Captured.");
 }
 
+// Rendering
+function button(label, fn, cls) { const b = el("button", cls || "", label); b.type = "button"; b.onclick = () => act(() => fn(b)); return b; }
+function row(it, kind) {
+  const isOut = S.co && S.co.issue.id === it.id;
+  const r = el("div", "row" + (isOut ? " out" : "") + (it.status === "Done" ? " done" : ""));
+  const top = el("div", "top");
+  if (kind === "main") {
+    const t = el("button", "tick" + (it.status === "Done" ? " on" : ""));
+    t.type = "button"; t.setAttribute("aria-label", it.status === "Done" ? "Done" : "Mark done");
+    t.disabled = it.status === "Done";
+    t.onclick = () => act(() => tickDone(it));
+    top.append(t);
+  }
+  const info = el("div", "title");
+  info.append(el("div", "", it.title));
+  const tag = CONFIG.TAGS[it.project] ?? it.project ?? "No project";
+  info.append(el("div", "meta", `${it.id} · ${tag}` + (kind === "main" ? "" : ` · ${it.status}`)));
+  top.append(info); r.append(top);
+  const acts = el("div", "acts");
+  if (kind === "follow") acts.append(button("Hide", () => hide(it)));
+  else if (isOut) {
+    acts.append(button("Check in", () => checkIn(S.co, "Ready")), button("Done", () => checkIn(S.co, "Done"), "main"));
+    const u = CONFIG.FOCUS_BUDDY_URL + "/?task=" + encodeURIComponent(it.id);
+    if (u.startsWith("https://")) { const a = el("a", "btn", "Stuck?"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; acts.append(a); }
+  } else if (kind === "main" && it.status !== "Done") acts.append(button("I'm working on it", () => checkOut(it), "main"));
+  if (kind === "main" && it.status !== "Done") acts.append(button("Swap", () => openPicker(r, it)));
+  if (acts.children.length) r.append(acts);
+  return r;
+}
+async function openPicker(r, old) {
+  if (r.querySelector(".picker")) { r.querySelector(".picker").remove(); return; }
+  const box = el("div", "picker", "Looking for Ready issues...");
+  r.append(box);
+  try {
+    const opts = await cycleReady();
+    box.replaceChildren();
+    if (!opts.length) box.textContent = "No Ready issues in this cycle's main projects.";
+    for (const o of opts.slice(0, 8)) {
+      const b = button(`${o.id} ${o.title}`, () => swapTo(old, o));
+      b.style.cssText = "display:block;width:100%;text-align:left;margin:4px 0";
+      box.append(b);
+    }
+  } catch (e) { box.textContent = errCode(e) === "no_cycle" ? "No current cycle found." : friendly(e); }
+}
+function render() {
+  const co = S.co?.issue;
+  const coIsToday = co && S.today.some((i) => i.id === co.id);
+  const out = $("out"); out.replaceChildren();
+  if (co && !coIsToday) out.append(row(co, "out"));
+  const mainList = S.today.filter((i) => MAIN_STATUSES.includes(i.status))
+    .sort((a, b) => (b.id === co?.id) - (a.id === co?.id));
+  $("main").replaceChildren(...mainList.map((i) => row(i, "main")));
+  $("mainH").textContent = `Today ${mainList.length} of ${CONFIG.CAP}`;
+  if (!mainList.length) $("main").append(el("div", "meta", "Nothing labelled Today yet."));
+  const fu = S.today.filter((i) => FOLLOW_STATUSES.includes(i.status));
+  $("fuH").hidden = !fu.length;
+  $("fu").replaceChildren(...fu.map((i) => row(i, "follow")));
+  const pull = $("pull"); pull.replaceChildren();
+  if (allDone()) pull.append(button("Pull one more", pullOne, "main"));
+}
+async function loadShelf() {
+  const box = $("shelfList"); box.textContent = "Loading...";
+  try {
+    const items = (await listIssues({ state: "Ready" })).filter((i) => i.project && !isMain(i) && !hasToday(i));
+    box.replaceChildren();
+    if (!items.length) box.textContent = "No Ready issues in other projects.";
+    for (const it of items.slice(0, 15)) {
+      const r = el("div", "row");
+      r.append(el("div", "title", it.title), el("div", "meta", `${it.id} · ${it.project}`));
+      const a = el("div", "acts"); a.append(button("I'm working on it", async () => { await checkOut(it); box.textContent = ""; }, "main")); r.append(a);
+      box.append(r);
+    }
+  } catch (e) { box.textContent = friendly(e); }
+}
+$("shelf").addEventListener("toggle", () => { if ($("shelf").open) loadShelf(); });
+$("cap").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const t = $("capText").value.trim();
+  if (!t) return;
+  act(async () => { await capture(t); $("capText").value = ""; });
+});
+
+// Desktop
 function drawIcon() {
   const c = document.createElement("canvas"); c.width = c.height = 256;
   const g = c.getContext("2d");
-  g.fillStyle = "#2f6fed"; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = "#fff"; g.font = "bold 140px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("T", 128, 136);
+  g.fillStyle = "#f2d94e"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#2a2618"; g.font = "bold 150px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("T", 128, 140);
   return c.toDataURL("image/png");
 }
-
+const FLOAT = { frame: false, alwaysOnTop: true, dragHeight: 0, width: 400, height: 680 };
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+async function registerExtras(d) {
+  const toggle = () => { document.visibilityState === "visible" ? d.window.hide() : d.window.show(); };
+  await d.globalShortcut.register(CONFIG.SHORTCUT, toggle).catch((e) => diag("shortcut " + e.message));
+  await d.tray.set({ title: "Today", menu: [{ label: "Show or hide Today", click: toggle }] }).catch((e) => diag("tray " + e.message));
+}
 async function startDesktop() {
-  let desktop = null;
-  try { desktop = await claude.use("desktop"); } catch (e) { diag("use(desktop) threw " + errText(e)); }
-  const box = $("install");
-  if (!desktop) { diag("desktop: null"); return; }
-  if (desktop.window) {
-    diag("desktop: full app API present");
-    desktop.app?.dock?.setIcon(drawIcon()).catch((e) => diag("setIcon " + errText(e)));
+  let d = null;
+  try { d = await claude.use("desktop"); } catch (e) { diag("use(desktop) " + errCode(e)); }
+  if (!d) return;
+  const tools = $("tools");
+  if (!d.window) {
+    const s = await d.install.state().catch(() => "unavailable");
+    const canOpen = s === "installed" && d.install.open;
+    if (canOpen || s === "available") {
+      const b = el("button", "", canOpen ? "Open app" : "Install as app");
+      b.onclick = () => d.install[canOpen ? "open" : "request"]().then(() => {}, (e) => diag("install " + errCode(e)));
+      tools.append(b);
+    }
     return;
   }
-  const offer = (state) => {
-    if (state === "opened" || state === "cancelled") return;
-    const canOpen = state === "installed" && desktop.install.open;
-    if (canOpen || state === "available") {
-      const b = document.createElement("button");
-      b.textContent = canOpen ? "Open app" : "Install as app";
-      b.onclick = () => desktop.install[canOpen ? "open" : "request"]().then(offer, (e) => diag("install " + errText(e)));
-      box.replaceChildren(b);
-    } else {
-      box.replaceChildren();
-    }
+  d.app?.dock?.setIcon(drawIcon()).catch((e) => diag("icon " + e.message));
+  const st = await d.permissions.state().catch(() => ({}));
+  if (st.overlay === "granted" && lsGet("float") === "1") d.window.setOptions(FLOAT).catch((e) => diag("float " + e.message));
+  if (st.shortcuts === "granted" && st["menu-bar"] === "granted") registerExtras(d);
+  const fl = el("button", "", lsGet("float") === "1" ? "Unfloat" : "Float on top");
+  fl.onclick = async () => {
+    const on = lsGet("float") !== "1";
+    try {
+      await d.permissions.request(["overlay", "shortcuts", "menu-bar"]);
+      lsSet("float", on ? "1" : "0");
+      await registerExtras(d);
+      await d.window.setOptions(on ? FLOAT : {});
+    } catch (e) { say("Couldn't change the window: " + (e?.message ?? "refused")); }
   };
-  const s = await desktop.install.state();
-  diag("install.state: " + s);
-  offer(s);
+  tools.append(fl);
 }
 
-startDesktop().catch((e) => diag("desktop failed " + errText(e)));
-startLinear().catch((e) => { setStatus("Failed: " + errText(e)); });
+async function init() {
+  startDesktop().catch((e) => diag("desktop " + e.message));
+  try { mcp = await claude.use("mcp"); } catch (e) { diag("use(mcp) " + errCode(e)); }
+  if (!mcp) { say("The Linear connector isn't available in this view."); return; }
+  await load();
+  setInterval(() => { if (!busy && document.visibilityState === "visible") load(); }, 60000);
+}
+init().catch((e) => say("Failed: " + (e?.message ?? e)));
 </script>
 </body>
 </html>

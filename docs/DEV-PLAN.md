@@ -50,25 +50,25 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 
 **1b. Board: list, Done, cap** (estimate 3)
 
-- [ ] `board/index.html`: one file, no build step. Config block at the top: main projects, cap, status ids
-- [ ] Today list, checked-out task on top, project tag on each row
-- [ ] Done tick closes the issue
-- [ ] Refuse a 6th Today issue; Done issues keep counting; **Pull one more** when every counted issue is Done
-- [ ] **Swap** a Today task for a Ready issue from the current cycle
-- [ ] Follow-up section for Blocked and In Review, with **Hide**
-- [ ] All Linear text shown with `textContent`, never as HTML
+- [x] `board/index.html`: one file, no build step. Config block at the top: main projects, cap, status ids
+- [x] Today list, checked-out task on top, project tag on each row
+- [x] Done tick closes the issue
+- [x] Refuse a 6th Today issue; Done issues keep counting; **Pull one more** when every counted issue is Done
+- [x] **Swap** a Today task for a Ready issue from the current cycle
+- [x] Follow-up section for Blocked and In Review, with **Hide**
+- [x] All Linear text shown with `textContent`, never as HTML
 
 **1c. Board: check out and check in** (estimate 2)
 
-- [ ] **I'm working on it** sets In Progress and writes the open check-out comment
-- [ ] Checking out a second issue checks in the first
-- [ ] **Check in** updates the comment to "Checked out 9:05 – checked in 10:40 (95 min)" and sets Ready or Done
-- [ ] Reopening the board finds the checked-out issue from Linear, not from local storage
+- [x] **I'm working on it** sets In Progress and writes the open check-out comment
+- [x] Checking out a second issue checks in the first
+- [x] **Check in** updates the comment to "Checked out 9:05 – checked in 10:40 (95 min)" and sets Ready or Done
+- [x] Reopening the board finds the checked-out issue from Linear, not from local storage
 
 **1d. Board: capture, Break shelf, install** (estimate 2)
 
-- [ ] Quick capture box creates a Backlog issue
-- [ ] Break shelf lists Ready issues from break projects; picking one checks it out without adding the Today label
+- [x] Quick capture box creates a Backlog issue
+- [x] Break shelf lists Ready issues from break projects; picking one checks it out without adding the Today label
 - [ ] Publish from `board/` with `publish_files`; install on the Mac; hotkey shows and hides it
 - [ ] The board asks only for: list issues, get issue, save issue, save comment
 
