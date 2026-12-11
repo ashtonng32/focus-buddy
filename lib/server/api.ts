@@ -24,6 +24,14 @@ export async function authedDb() {
   return createAdminClient();
 }
 
+/** Signed-in user only: refuses the Kindle bearer token. For routes the Kindle never calls (the phone Today board). */
+export async function authedSession(): Promise<boolean> {
+  if ((await headers()).get("authorization")) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  return isAllowed(data.user?.email);
+}
+
 type SettingsRow = {
   low_min: number;
   steady_min: number;

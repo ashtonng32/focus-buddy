@@ -90,31 +90,31 @@ Same rules as the Mac board: "Linear rules" above and decisions [0003](decisions
 
 **2a. Server: board rules and API** (estimate 3)
 
-- [ ] `lib/server/board/rules.ts`: pure functions for the rules (what counts toward 5, the 8:30 pm cut-off, follow-ups, Pull one more allowed, the check-out comment text and parser, project tags). Tests with `node --test`
-- [ ] Linear provider: read the Today board in as few calls as possible (Today issues by state, Done since the cut-off, checked-out issue and its open comment, current cycle's Ready issues in main projects, break shelf)
-- [ ] `GET /api/board`: one call returns everything the page shows. Short server cache (10 s), cleared on every write
-- [ ] `POST /api/board` with an `action`: `checkout`, `checkin` (Ready or Done), `done`, `hide`, `swap`, `pull`, `capture`, `break`. Inputs checked; identifiers limited to team ASH; the Linear key never leaves the server; Linear errors come back as calm, short messages
-- [ ] Done also closes open sub-issues (reuse `markDone`) and sweeps stale Today labels (0008)
+- [x] `lib/server/board/rules.ts`: pure functions for the rules (what counts toward 5, the 8:30 pm cut-off, follow-ups, Pull one more allowed, the check-out comment text and parser, project tags). Tests with `node --test`
+- [x] Linear provider: read the Today board in as few calls as possible (Today issues by state, Done since the cut-off, checked-out issue and its open comment, current cycle's Ready issues in main projects, break shelf)
+- [x] `GET /api/board`: one call returns everything the page shows. Short server cache (10 s), cleared on every write
+- [x] `POST /api/board` with an `action`: `checkout`, `checkin` (Ready or Done), `done`, `hide`, `swap`, `pull`, `capture`, `break`. Inputs checked; identifiers limited to team ASH; the Linear key never leaves the server; Linear errors come back as calm, short messages
+- [x] Done also closes open sub-issues (reuse `markDone`) and sweeps stale Today labels (0008). Choices in [0011](decisions/0011-board-api-choices.md)
 
 **2b. Today screen** (estimate 3)
 
-- [ ] `/today` route behind sign-in, built from the existing screen pieces in `components/screens.tsx` so it looks like the rest of the app (sky header, pastel cards, violet buttons)
-- [ ] Checked-out card on top: Check in, Done, Stuck?, Swap. **Stuck?** goes straight to the mood picker in the app with that task chosen (no link needed)
-- [ ] Today list with "n of 5", Done tick, I'm working on it, Swap picker, Pull one more when all are Done
-- [ ] Follow-ups (Blocked, In Review) with Hide
-- [ ] Empty, loading and Linear-down states; refresh on focus and after every action
+- [x] `/today` route behind sign-in, built from the existing screen pieces in `components/screens.tsx` so it looks like the rest of the app (sky header, pastel cards, violet buttons)
+- [x] Checked-out card on top: Check in, Done, Stuck?, Swap. **Stuck?** goes straight to the mood picker in the app with that task chosen (no link needed)
+- [x] Today list with "n of 5", Done tick, I'm working on it, Swap picker, Pull one more when all are Done
+- [x] Follow-ups (Blocked, In Review) with Hide
+- [x] Empty, loading and Linear-down states; refresh on focus and after every action
 
 **2c. Capture, Break shelf, getting there** (estimate 2)
 
-- [ ] Quick capture box on Today (Backlog issue, no project or label)
-- [ ] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
-- [ ] A way between Today and the mood picker in both directions (see open questions)
-- [ ] The app opens on Today: manifest `start_url` is `/today` ([0009](decisions/0009-phone-today-page-in-focus-buddy.md))
-- [ ] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
+- [x] Quick capture box on Today (Backlog issue, no project or label)
+- [x] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
+- [x] A way between Today and the mood picker in both directions
+- [x] The app opens on Today: manifest `start_url` is `/today` ([0009](decisions/0009-phone-today-page-in-focus-buddy.md))
+- [x] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
 
 **2d. Check and ship**
 
-- [ ] Opus review and the launch security review on the new routes
+- [x] Opus review and the launch security review on the new routes (2026-12-10)
 - [ ] Test on the Pixel: list, check out on the phone and see it on the Mac board (and the other way), Stuck? starts the timer, check in writes the comment, capture from the shortcut
 - [ ] The Kindle still starts on the checked-out task
 
