@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authedDb, unauthorized } from "@/lib/server/api";
+import { authedSession, unauthorized } from "@/lib/server/api";
 import { tasksAppName } from "@/lib/server/tasks";
 import { parseIdentifier } from "@/lib/server/tasks/checkout";
 import {
@@ -15,7 +15,7 @@ const noStore = { headers: { "Cache-Control": "no-store" } };
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status, ...noStore });
 
 export async function GET(req: Request) {
-  if (!(await authedDb())) return unauthorized();
+  if (!(await authedSession())) return unauthorized(); // cookie only: the Kindle token cannot write here (0012)
   if (tasksAppName() !== "Linear") return NextResponse.json({ linearOnly: true }, noStore);
   const part = new URL(req.url).searchParams.get("part");
   try {
@@ -60,7 +60,8 @@ async function run(body: Record<string, unknown>): Promise<string | void> {
     case "pull":
       return pull();
     case "capture": {
-      const title = typeof body.title === "string" ? body.title.trim() : "";
+      // One line: newlines and control characters become spaces.
+      const title = typeof body.title === "string" ? body.title.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim() : "";
       if (!title) throw bad("Write something to capture.");
       if (title.length > MAX_TITLE) throw bad(`Keep it under ${MAX_TITLE} characters.`);
       return capture(title);
@@ -71,7 +72,7 @@ async function run(body: Record<string, unknown>): Promise<string | void> {
 }
 
 export async function POST(req: Request) {
-  if (!(await authedDb())) return unauthorized();
+  if (!(await authedSession())) return unauthorized(); // cookie only: the Kindle token cannot write here (0012)
   if (tasksAppName() !== "Linear") return NextResponse.json({ linearOnly: true }, { status: 409, ...noStore });
   let body: Record<string, unknown>;
   try {

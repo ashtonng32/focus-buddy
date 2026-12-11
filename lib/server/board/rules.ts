@@ -159,12 +159,15 @@ export function parseCheckoutComment(body: string | null | undefined): ParsedChe
 
 export type Comment = { id: string; body: string; createdAt: string };
 
-/** The newest open check-out comment among an issue's comments, or null. */
+/**
+ * The issue's newest check-out comment, if it is still open; else null. As the Mac board: an older open comment
+ * under a newer checked-in one (a double check-out from two devices) does not count.
+ */
 export function openCheckoutComment(comments: Comment[]): Comment | null {
-  const open = comments
-    .filter((c) => c && c.id && !Number.isNaN(Date.parse(c.createdAt)) && parseCheckoutComment(c.body)?.open)
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  return open[0] ?? null;
+  const newest = comments
+    .filter((c) => c && c.id && !Number.isNaN(Date.parse(c.createdAt)) && parseCheckoutComment(c.body))
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+  return newest && parseCheckoutComment(newest.body)?.open ? newest : null;
 }
 
 /** The checked-out issue: the one whose open comment is newest. Several is a mistake; the newest wins. */

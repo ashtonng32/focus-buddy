@@ -69,6 +69,7 @@ export function TodayPage() {
       busyRef.current = true;
       setBusy(true);
       seq.current++;
+      let failed = false;
       try {
         const res = await fetch("/api/board", {
           method: "POST",
@@ -82,6 +83,7 @@ export function TodayPage() {
         }
         if (!res.ok || data.error) {
           setMessage(data.error ?? OFFLINE);
+          failed = true; // part of it may have saved (e.g. the old check-in): show what Linear has now
           return false;
         }
         if (data.message) setMessage(data.message);
@@ -90,10 +92,12 @@ export function TodayPage() {
         return true;
       } catch {
         setMessage(OFFLINE);
+        failed = true;
         return false;
       } finally {
         busyRef.current = false;
         setBusy(false);
+        if (failed) load();
       }
     },
     [load],

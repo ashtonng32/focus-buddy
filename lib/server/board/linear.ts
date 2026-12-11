@@ -128,9 +128,9 @@ async function readSnapshot(now = new Date()): Promise<Snapshot> {
     .map(toIssue);
   const { counted, followUps } = splitToday(labelled, cutoff);
 
+  // Checked out = In Progress, mine, newest comment an open check-out (0011), as the Mac board: no Today-label or
+  // hidden-project filter, so an issue checked out elsewhere is still found and checked in before the next one.
   const found = data.prog.nodes
-    .filter(unhidden)
-    .filter((n) => isCheckoutCandidate(hasToday(n), n.project?.name ?? null, main()))
     .slice(0, 10)
     .flatMap((n) => {
       const c = openCheckoutComment(n.comments?.nodes ?? []);
@@ -301,14 +301,21 @@ async function sweepStale() {
   }
 }
 
-/** Runs a write: clears the caches before and after, so no read mid-write is kept. Returns an optional message. */
-async function write<T>(fn: () => Promise<T>): Promise<T> {
-  invalidate();
-  try {
-    return await fn();
-  } finally {
+// Writes run one at a time in this server instance, so a double tap can't check out twice or double a comment.
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Runs a write: queued behind any other write, and clears the caches before and after. Returns an optional message. */
+function write<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
     invalidate();
-  }
+    try {
+      return await fn();
+    } finally {
+      invalidate();
+    }
+  });
+  queue = run.catch(() => undefined);
+  return run;
 }
 
 type CheckedOut = { uuid: string; id: string; commentId: string; startedAt: Date };
@@ -375,6 +382,7 @@ export const swap = (oldId: string, newId: string) =>
   write(async () => {
     const [o, n] = [await resolve(oldId), await resolve(newId)];
     if (o.id === n.id) throw new BoardError("Pick a different issue.");
+    if (!o.onToday) throw new BoardError("Only a Today issue can be swapped."); // else the count would grow
     if (n.stateId !== STATE.ready() || !isMain(n.project, main()) || n.onToday) throw new BoardError("That one can't be swapped in.");
     const co = await currentCheckout();
     if (co?.id === o.id) await checkinOf(co, "ready");

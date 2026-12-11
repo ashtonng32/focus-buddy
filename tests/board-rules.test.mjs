@@ -148,7 +148,7 @@ test("parse: open, closed, and old 24-hour comments", () => {
   assert.equal(parseCheckoutComment("  checked out Dec 3 9:00 am  ").open, true);
 });
 
-test("openCheckoutComment picks the newest open one and skips closed and unreadable ones", () => {
+test("openCheckoutComment: the newest check-out comment decides, as the Mac board", () => {
   const c = (id, body, createdAt) => ({ id, body, createdAt });
   const got = openCheckoutComment([
     c("a", "Checked out Dec 13 9:05 am", "2026-12-13T16:05:00Z"),
@@ -160,6 +160,14 @@ test("openCheckoutComment picks the newest open one and skips closed and unreada
   assert.equal(got.id, "c");
   assert.equal(openCheckoutComment([c("b", "Checked out 9:05 am – checked in 10:40 am (95 min)", "2026-12-14T16:05:00Z")]), null);
   assert.equal(openCheckoutComment([]), null);
+  // An older open comment under a newer checked-in one is not a check-out.
+  assert.equal(
+    openCheckoutComment([
+      c("a", "Checked out Dec 14 9:00 am", "2026-12-14T16:00:00Z"),
+      c("b", "Checked out 9:05 am – checked in 10:40 am (95 min)", "2026-12-14T16:05:00Z"),
+    ]),
+    null,
+  );
 });
 
 test("pickCheckedOut: newest start wins, bad dates are skipped", () => {
