@@ -4,3 +4,5 @@ Agents add questions here; Ashton answers inline. Answered ones move into a deci
 
 - Three agent choices in [0006](decisions/0006-cap-swap-follow-up-capture.md) need your OK: Hide removes the Today label; follow-ups don't count toward the 5; Swap picks from Ready issues in the current cycle.
 - Does Predictit land? Add it to the board config when it does.
+- The board counts a Done Today issue toward the 5 only if it was finished since the last 8:30 pm. Is 8:30 pm the right cut-off? (Older Done issues stop filling the cap without a check-in.)
+- Several old Done issues (Nov 22, Dec 1) still carry the Today label in Linear. OK to clear the label from them?

@@ -69,7 +69,8 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 
 - [x] Quick capture box creates a Backlog issue
 - [x] Break shelf lists Ready issues from break projects; picking one checks it out without adding the Today label
-- [ ] Publish from `board/` with `publish_files`; install on the Mac; hotkey shows and hides it
+- [x] Publish from `board/` with `publish_files` (2026-12-10)
+- [ ] Install on the Mac; hotkey shows and hides it (Ashton)
 - [ ] The board asks only for: list issues, get issue, save issue, save comment
 
 ## Phase 2: Pixel quick capture (moved to Later)
