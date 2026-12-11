@@ -84,7 +84,7 @@ Done when: with an issue checked out on the board, a timer started from Stuck? o
 - [x] Linear provider: `getCheckedOut()` returns the Today issue that is In Progress (newest if more than one)
 - [x] `/api/today` puts the checked-out issue first for every mode; bypass the 60-second cache for it, or clear it on check-out
 - [x] Focus page accepts `?task=ASH-123` and starts on that issue
-- [ ] Board **Stuck?** opens `https://focus-buddy-lime.vercel.app/?task=ASH-123`
+- [x] Board **Stuck?** opens `https://focus-buddy-lime.vercel.app/?task=ASH-123`
 - [x] Kindle: no screen change; it already takes the first task from `/api/today`
 - [x] Tests for the provider and the route (`npm test`)
 - [ ] Check on the Pixel and the Kindle
@@ -100,7 +100,7 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 
 ## Before anything goes live
 
-- [ ] Run the launch security review (`launch-security-review`) on `board/` and the Phase 3 changes
+- [x] Run the launch security review (`launch-security-review`) on `board/` and the Phase 3 changes (2026-12-10, passed)
 
 ## Later (not planned yet)
 
