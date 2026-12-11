@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today board</title>
+<meta name="claude:search" content="A small Today board for Linear tasks in Focus Buddy's look: a violet sky band with mountains and a sun, then a soft lavender sheet. The task you are working on sits at the top in a large serif title with how long it has been checked out, a violet Check in button, Done and Stuck; below are up to five tasks for today as rounded pastel cards tinted by project, with round tick buttons and a project pill, quieter outlined follow-ups, a quick capture box and a calm green break shelf. It installs as a small floating desktop app with a hotkey. Also called a to-do list, daily focus card or time tracker.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&display=swap">
+<style>
+/* Focus Buddy's own look (components/theme.ts, art.tsx, pill.tsx, globals.css): violet sky header with layered mountains,
+   lavender sheet, 28px pastel cards with a round chip left and a white pill right, Fraunces titles, DM Sans body,
+   tracked-caps labels, solid violet pill primary. Projects take the mode families: sage, violet, sunset, plus a neutral. */
+:root{color-scheme:light dark;--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",ui-sans-serif,system-ui,sans-serif;
+--page:light-dark(#f5f1ff,#120a33);--sheet:light-dark(#faf8ff,#1b1048);--ink:light-dark(#241a4d,#f3efff);--soft:light-dark(#6c6290,#bab1e0);--lbl:light-dark(#776ba6,#a99ed6);
+--line:light-dark(#ddd5f7,#3b2e7e);--white:light-dark(#fff,#281c63);--pill:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.1));
+--pri:light-dark(#5b3fd0,#6a47dc);--pri2:light-dark(#4a2fb8,#5b3fd0);--softbg:light-dark(#ebe5ff,#2f2275);--softfg:light-dark(#3d2a91,#e6dfff);--ring:light-dark(#5b3fd0,#cfc2ff);
+--shadow:0 12px 30px -20px rgba(60,40,140,.6);--blob:.4;
+--sky:linear-gradient(180deg,#2b1b6e 0%,#5b3fd0 55%,#9a7cf2 100%);--sun:#ffd9a8;--far:#c4b0ff;--mid:#9a7cf2;--near:#6a47dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:linear-gradient(180deg,#1b1048 0%,#4a2fb8 58%,#8f6df0 100%);--sun:#ffd3b3;--far:#8f70ea;--mid:#6a45d8;--near:#3f2a9c;--shadow:0 12px 30px -20px rgba(0,0,0,.8);--blob:.1}}
+:root[data-theme=dark]{color-scheme:dark;--sky:linear-gradient(180deg,#1b1048 0%,#4a2fb8 58%,#8f6df0 100%);--sun:#ffd3b3;--far:#8f70ea;--mid:#6a45d8;--near:#3f2a9c;--shadow:0 12px 30px -20px rgba(0,0,0,.8);--blob:.1}
+:root[data-theme=light]{color-scheme:light}
+.t-sage{--card:light-dark(#e3f4eb,#17393a);--chip:light-dark(#bfe5d3,#1f5560);--fg:light-dark(#1f6b55,#a6e3c8)}
+.t-violet{--card:light-dark(#ece6ff,#2a1d6b);--chip:light-dark(#d4c8ff,#4130a0);--fg:light-dark(#4a2fb8,#d4c8ff)}
+.t-sunset{--card:light-dark(#ffeadf,#3b1d45);--chip:light-dark(#ffcaae,#6b2f52);--fg:light-dark(#b4441b,#ffb78f)}
+.t-plain{--card:light-dark(#f0eef7,#221a4c);--chip:light-dark(#dfdaeb,#362c68);--fg:light-dark(#4b4568,#dbd5f0)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{min-height:100%;background:var(--page)}
+body{margin:0 auto;max-width:440px;min-height:100vh;display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip}
+body.busy main{opacity:.6;pointer-events:none}.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:relative;background:var(--sky);color:#fff;padding:14px 20px 104px;overflow:hidden;app-region:drag;-webkit-app-region:drag}
+header button{app-region:no-drag;-webkit-app-region:no-drag}header svg.art{position:absolute;left:0;bottom:0;width:100%;height:100px}
+.top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}h1{font:400 25px/1.12 var(--serif);margin:6px 0 0;letter-spacing:-.01em}
+h1 em{font-style:italic}.sub{position:relative;display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:14px;color:rgba(255,255,255,.8)}
+.glass{border-radius:999px;padding:3px 12px;font-weight:600;font-size:13px;color:#fff;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.glass:empty{display:none}
+.sheet{position:relative;isolation:isolate;flex:1;margin-top:-28px;padding:22px 16px 20px;background:var(--sheet);border-radius:28px 28px 0 0;box-shadow:0 -14px 30px -18px rgba(60,40,140,.55);overflow:hidden}
+.blob{position:absolute;z-index:-1;border-radius:50%;opacity:var(--blob);pointer-events:none}
+.b1{width:220px;height:220px;right:-70px;top:150px;background:#d9ccff}.b2{width:190px;height:190px;left:-90px;top:430px;background:#cfe9dd}.b3{width:160px;height:160px;right:-50px;bottom:60px;background:#ffd9c7}
+button,a.btn{font:600 16px/1.2 var(--sans);min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--white);color:var(--softfg);box-shadow:0 10px 24px -14px rgba(0,0,0,.4);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .2s,background-color .2s}
+button:active,a.btn:active{transform:scale(.98)}button.pen{background:var(--pri);color:#fff;box-shadow:0 10px 24px -10px rgba(91,63,208,.7)}button.pen:hover{background:var(--pri2)}
+button.soft,a.soft{background:var(--softbg);color:var(--softfg);box-shadow:none}a.outline{background:var(--pill);color:var(--softfg);box-shadow:inset 0 0 0 1px light-dark(#cfc4f5,#5a49a8)}
+button.big{min-height:56px;width:100%;font-size:18px}button.quiet{background:none;box-shadow:none;color:var(--soft);font-size:14px;font-weight:500;padding:0 12px;text-underline-offset:4px}
+button.quiet:hover{text-decoration:underline}header button.quiet{color:rgba(255,255,255,.85)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2.5px solid var(--ring);outline-offset:3px}header :focus-visible{outline-color:#fff}
+#msg{margin:0 0 12px;padding:10px 16px;border-radius:20px;background:var(--softbg);color:var(--softfg);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#msg:empty{display:none}.lbl,h2{font:600 12px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--lbl);margin:0}
+h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 6px 0}h2 small{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--soft)}
+#now{padding:2px 4px 0}.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#now .t{font:400 30px/1.12 var(--serif);margin:10px 0 0;overflow-wrap:anywhere;text-wrap:balance}#now.idle .t{font-size:21px;font-style:italic;color:var(--soft)}
+.since-card{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px 12px 12px;border-radius:24px;background:var(--white);box-shadow:var(--shadow)}
+.chip{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--fg);flex:none}.since{margin:0;font-size:16px}
+.nacts{display:grid;gap:10px;margin-top:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nacts>button.quiet{justify-self:center}
+.tag{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;line-height:1.25;background:var(--pill);color:var(--fg);max-width:10em;text-align:center;overflow-wrap:anywhere}
+ul{list-style:none;margin:0;padding:0}
+li.row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:6px 12px;margin-top:10px;padding:12px 14px 12px 12px;border-radius:28px;background:var(--card)}
+.tick{width:48px;height:48px;padding:0;border-radius:50%;background:var(--chip);color:var(--fg);box-shadow:none}.tick .ico{width:22px;height:22px;opacity:.35;transition:opacity .2s}
+.tick:hover .ico{opacity:.85}.tick.on{background:var(--fg);color:var(--card)}.tick.on .ico{opacity:1}.tick:disabled{opacity:1}.tt{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.tt>span:first-child{font:400 19px/1.22 var(--serif)}.meta{font-size:13px;color:var(--soft);margin-top:2px}
+.done .tt>span:first-child{text-decoration:line-through;text-decoration-thickness:1px;color:var(--soft)}
+.row .acts{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.row .acts button:not(.quiet){min-height:44px;padding:0 16px;font-size:15px}
+.picker{grid-column:1/-1;margin-top:6px;padding:10px;border-radius:22px;background:var(--white);box-shadow:var(--shadow);font-size:14px;color:var(--soft)}
+.picker button{width:100%;justify-content:flex-start;text-align:left;margin-top:4px;padding:10px 14px;border-radius:16px;background:none;box-shadow:none;color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.picker button:hover{background:var(--softbg)}#fu li.row{grid-template-columns:minmax(0,1fr) auto;background:none;box-shadow:inset 0 0 0 1.5px var(--line);padding:8px 6px 8px 18px}
+#fu .tt>span:first-child{font:500 16px/1.3 var(--sans);color:var(--soft)}#pull{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+#pull .empty{font:italic 400 19px/1.3 var(--serif);color:var(--ink)}form{display:flex;gap:8px;margin-top:24px}
+input[type=text]{flex:1;min-height:48px;font:16px var(--sans);padding:0 18px;border-radius:999px;border:0;background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#e3dcf7,#3b2e7e),var(--shadow)}
+input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::placeholder{color:var(--soft)}form button{min-height:48px}details{margin-top:14px}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}#shelf{border-radius:28px;background:var(--card)}
+#shelf>summary{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px 12px 12px;border-radius:28px}#shelf .chip{width:48px;height:48px}
+.st{flex:1;display:flex;flex-direction:column}.st b{font:400 19px/1.2 var(--serif)}.st small{font-size:13px;color:var(--soft)}.chev{color:var(--soft);transition:transform .2s}
+#shelf[open] .chev{transform:rotate(90deg)}#shelfList{padding:0 10px 10px}#shelfList li.row{grid-template-columns:minmax(0,1fr);background:var(--pill);margin-top:8px;padding:12px 14px}
+#shelfList .acts{grid-column:1}#diagBox{margin:18px 0 0;text-align:center}
+#diagBox summary{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:12px;color:var(--soft)}
+#diag{font-size:12px;max-height:140px;overflow:auto;white-space:pre-wrap;color:var(--soft);margin:0;text-align:left}.empty{color:var(--soft);padding:10px 6px;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}button:active,a.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.289 1.723l.311.454"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+<header>
+  <svg class="art" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="300" cy="34" r="17" fill="var(--sun)" opacity=".95"/><circle cx="300" cy="34" r="27" fill="var(--sun)" opacity=".18"/>
+    <g transform="translate(0 -12) scale(1 .5)">
+      <path d="M0 200V118l54-52 40 36 62-70 66 74 48-38 56 50 38-24 36 26v80Z" fill="var(--far)" opacity=".75"/>
+      <path d="M0 200v-58l44-34 54 46 50-52 70 60 52-36 70 52 60-28v50Z" fill="var(--mid)" opacity=".9"/>
+      <path d="M0 200v-26c40-30 84-34 130-10 44 22 84 16 128-6 48-24 98-14 142 12v30Z" fill="var(--near)"/>
+    </g>
+  </svg>
+  <div class="top"><h1>Today, <em>one thing</em> at a time</h1><span id="tools"></span></div>
+  <p class="sub"><span id="date"></span><span id="count" class="glass"></span></p>
+</header>
+<div class="sheet">
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="msg" role="status">Loading from Linear...</div>
+<main>
+  <section id="now" class="idle" aria-label="Checked out"><p class="lbl">Now</p><p class="t">Nothing checked out. Pick one below.</p></section>
+  <div id="pull"></div>
+  <h2>Today</h2>
+  <ul id="main"></ul>
+  <h2 id="fuH" hidden>Follow-ups <small>Blocked or in review</small></h2>
+  <ul id="fu"></ul>
+  <form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200" autocomplete="off"><button class="pen" type="submit">Add</button></form>
+  <details id="shelf" class="t-sage"><summary><span class="chip"><svg class="ico"><use href="#i-coffee"/></svg></span><span class="st"><b>I need a break</b><small>Something calm from another project</small></span><svg class="ico chev"><use href="#i-chev"/></svg></summary><ul id="shelfList"></ul></details>
+</main>
+<details id="diagBox"><summary>Diagnostics</summary><pre id="diag"></pre></details>
+</div>
+<script type="module">
+{
+const CONFIG = {
+  MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform"],
+  TAGS: { "Ops Platform": "SRI + Nimbus" },
+  TINTS: { SRI: "violet", Nimbus: "sage", "Blue Gold": "sunset", "Ops Platform": "plain" }, // card colour per project; others plain
+  CAP: 5, TEAM: "ASH", LABEL: "Today", SERVER: "Linear",
+  FOCUS_BUDDY_URL: "https://focus-buddy-lime.vercel.app",
+  SHORTCUT: "Alt+Shift+T",
+  DAY_ENDS: [20, 30], // the 8:30 pm check-in: Done issues count from the last one
+};
+const FOLLOW_STATUSES = ["Blocked", "In Review"];
+const FIELDS = ["id", "title", "status", "statusType", "labels", "project", "completedAt", "updatedAt"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = (id) => document.getElementById(id);
+const diag = (l) => { $("diag").textContent += new Date().toLocaleTimeString() + " " + l + "\n"; };
+let msgFromLoad = true;
+const say = (t, fromLoad = false) => { msgFromLoad = fromLoad; $("msg").replaceChildren(document.createTextNode(t)); };
+const errCode = (e) => e?.code ?? "error";
+const hm = (d) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() < 12 ? "am" : "pm"}`;
+const fullStamp = (d) => `${MON[d.getMonth()]} ${d.getDate()} ${hm(d)}`;
+const hasToday = (i) => (i.labels || []).includes(CONFIG.LABEL);
+const isMain = (i) => CONFIG.MAIN_PROJECTS.includes(i.project);
+const isDone = (i) => i.statusType === "completed" || i.status === "Done";
+const isFollow = (i) => FOLLOW_STATUSES.includes(i.status);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function lastDayEnd() { const d = new Date(); d.setHours(CONFIG.DAY_ENDS[0], CONFIG.DAY_ENDS[1], 0, 0); if (d > new Date()) d.setDate(d.getDate() - 1); return d; }
+
+let mcp = null, S = { today: [], co: null }, busy = false, loadSeq = 0;
+
+function friendly(e) {
+  switch (errCode(e)) {
+    case "approval_required": return "Linear wasn't allowed to do that. Try again and choose Allow.";
+    case "needs_reauth": return "Reconnect Linear in claude.ai Settings > Connectors.";
+    case "server_not_connected": case "selection_required": return "Linear isn't connected. Check claude.ai Settings > Connectors.";
+    case "not_in_manifest": case "blocked_by_policy": return "This board isn't allowed to do that in Linear.";
+    case "tool_error": return "Linear said no: " + String(e?.message ?? "").slice(0, 140);
+    case "no_cycle": return "No current cycle in Linear.";
+    default: return "That may not have gone through. Showing what Linear has now.";
+  }
+}
+const AUTH_CODES = ["approval_required", "needs_reauth", "server_not_connected", "selection_required", "not_in_manifest", "blocked_by_policy"];
+const read = async (tool, input) => (await mcp.callTool(CONFIG.SERVER, tool, input, { cache: false })).payload;
+const write = (tool, input) => mcp.callTool(CONFIG.SERVER, tool, input, { cache: false });
+const issuesOf = (p) => (p && Array.isArray(p.issues) ? p.issues : []);
+const listIssues = async (args) => issuesOf(await read("list_issues", { team: CONFIG.TEAM, assignee: "me", limit: 100, fields: FIELDS, ...args }));
+
+// Linear reads
+async function cycleReady() {
+  const p = await read("list_cycles", { teamId: CONFIG.TEAM, type: "current" });
+  const c = Array.isArray(p) ? p[0] : null;
+  if (!c?.id) throw Object.assign(new Error("no current cycle"), { code: "no_cycle" });
+  return (await listIssues({ state: "Ready", cycle: c.id })).filter((i) => isMain(i) && !hasToday(i));
+}
+async function openCheckout(issue) {
+  try {
+    const p = await read("list_comments", { issueId: issue.id, limit: 50, orderBy: "createdAt" });
+    const c = (Array.isArray(p?.comments) ? p.comments : [])
+      .filter((c) => c && typeof c.body === "string" && c.body.startsWith("Checked out") && c.id && !isNaN(new Date(c.createdAt)))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    return c && !/checked in/i.test(c.body) ? { issue, commentId: c.id, at: new Date(c.createdAt) } : null;
+  } catch (e) {
+    if (AUTH_CODES.includes(errCode(e))) throw e; // a permission problem must show, not hide the check-out
+    diag("comments skipped " + issue.id + " " + errCode(e)); return null;
+  }
+}
+async function findCheckedOut() {
+  const inProg = await listIssues({ state: "In Progress" });
+  const found = (await Promise.all(inProg.slice(0, 10).map(openCheckout))).filter(Boolean);
+  if (found.length > 1) diag("more than one open check-out: " + found.map((f) => f.issue.id).join(", "));
+  return found.sort((a, b) => b.at - a.at)[0] ?? null;
+}
+
+async function load() {
+  if (!mcp) return;
+  const seq = ++loadSeq;
+  try {
+    const q = (state) => listIssues({ label: CONFIG.LABEL, state });
+    const [lists, done, co] = await Promise.all([
+      Promise.all(["backlog", "unstarted", "started"].map(q)),
+      listIssues({ label: CONFIG.LABEL, completedAt: lastDayEnd().toISOString() }),
+      findCheckedOut(),
+    ]);
+    if (seq !== loadSeq) return; // a newer load is on its way
+    const seen = new Set();
+    S.today = [...lists.flat(), ...done.filter(isDone)].filter((i) => i?.id && !seen.has(i.id) && seen.add(i.id));
+    S.co = co;
+    if (msgFromLoad) $("msg").replaceChildren();
+    render();
+  } catch (e) {
+    if (seq !== loadSeq) return;
+    diag("load " + errCode(e) + " " + (e?.message ?? ""));
+    if (errCode(e) === "approval_required") {
+      const b = el("button", "pen", "Connect Linear");
+      b.type = "button";
+      b.onclick = () => { b.disabled = true; load(); }; // the click's own callTool asks for approval
+      msgFromLoad = true;
+      $("msg").replaceChildren(document.createTextNode("Linear needs your OK first. "), b);
+    } else say(friendly(e), true);
+  }
+}
+
+// Actions
+async function act(fn) {
+  if (busy) return;
+  busy = true; document.body.classList.add("busy"); msgFromLoad = true;
+  try { await fn(); } catch (e) { diag("act " + errCode(e) + " " + (e?.message ?? "")); say(friendly(e)); }
+  finally { busy = false; document.body.classList.remove("busy"); await load(); }
+}
+const setState = (id, state) => write("save_issue", { id, state });
+const counted = () => S.today.filter((i) => !isFollow(i));
+const allDone = () => { const m = counted(); return m.length >= 1 && m.every(isDone); };
+
+async function checkIn(co, state) {
+  const now = new Date();
+  const mins = Math.max(0, Math.round((now - co.at) / 60000));
+  await setState(co.issue.id, state);
+  await write("save_comment", { id: co.commentId, body: `Checked out ${hm(co.at)} – checked in ${hm(now)} (${mins} min)` });
+  if (S.co && S.co.commentId === co.commentId) S.co = null;
+}
+async function checkOut(issue) {
+  if (S.co && S.co.issue.id === issue.id) return;
+  if (S.co) await checkIn(S.co, "Ready");
+  await setState(issue.id, "In Progress");
+  await write("save_comment", { issueId: issue.id, body: "Checked out " + fullStamp(new Date()) });
+}
+async function tickDone(issue) {
+  if (S.co && S.co.issue.id === issue.id) return checkIn(S.co, "Done");
+  return setState(issue.id, "Done");
+}
+const hide = (issue) => write("save_issue", { id: issue.id, removeLabels: [CONFIG.LABEL] });
+async function pullOne() {
+  if (!allDone()) return; // exempt from the cap: only offered once every counted issue is Done
+  const pick = (await cycleReady())[0];
+  if (!pick) { say("No Ready issue left in this cycle's main projects."); return; }
+  await write("save_issue", { id: pick.id, addLabels: [CONFIG.LABEL] });
+  say(`Added ${pick.id}.`);
+}
+async function swapTo(old, next) {
+  if (S.co && S.co.issue.id === old.id) await checkIn(S.co, "Ready");
+  const upd = { id: old.id, removeLabels: [CONFIG.LABEL] };
+  if (old.status === "In Progress") upd.state = "Ready";
+  await write("save_issue", upd);
+  await write("save_issue", { id: next.id, addLabels: [CONFIG.LABEL] }); // one out, one in: the count never grows
+}
+async function capture(title) {
+  await write("save_issue", { team: CONFIG.TEAM, title, assignee: "me", state: "Backlog" });
+  say("Captured to Backlog.");
+}
+
+// Rendering
+const NS = "http://www.w3.org/2000/svg";
+function ico(name) { const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "ico"); s.setAttribute("aria-hidden", "true"); const u = document.createElementNS(NS, "use"); u.setAttribute("href", "#i-" + name); s.append(u); return s; }
+function button(label, fn, cls) { const b = el("button", cls || "", label); b.type = "button"; b.onclick = () => act(() => fn(b)); return b; }
+const tagOf = (it) => CONFIG.TAGS[it.project] ?? it.project ?? "No project";
+const tintOf = (it) => "t-" + (CONFIG.TINTS[it.project] ?? "plain");
+function stuckLink(it) {
+  const u = CONFIG.FOCUS_BUDDY_URL + "/?task=" + encodeURIComponent(it.id);
+  if (!u.startsWith("https://")) return null;
+  const a = el("a", "btn outline", "Stuck?"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
+}
+function sinceText() {
+  if (!S.co) return "";
+  const m = Math.max(0, Math.round((Date.now() - S.co.at) / 60000));
+  const dur = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  return `Checked out ${hm(S.co.at)} · ${dur} so far`;
+}
+function renderNow() {
+  const box = $("now"), co = S.co?.issue;
+  box.className = co ? tintOf(co) : "idle";
+  if (!co) { box.replaceChildren(el("p", "lbl", "Now"), el("p", "t", "Nothing checked out. Pick one below.")); return; }
+  const head = el("div", "nhead"); head.append(el("p", "lbl", `Now · ${co.id}`), el("span", "tag", tagOf(co)));
+  const since = el("div", "since-card"), chip = el("span", "chip"); chip.append(ico("clock")); since.append(chip, el("p", "since", sinceText()));
+  const pair = el("div", "pair"); pair.append(button("Done", () => checkIn(S.co, "Done"), "soft"));
+  const s = stuckLink(co); if (s) pair.append(s);
+  const acts = el("div", "nacts"); acts.append(button("Check in", () => checkIn(S.co, "Ready"), "pen big"), pair);
+  if (S.today.some((i) => i.id === co.id)) acts.append(swapButton(box, co));
+  box.replaceChildren(head, el("p", "t", co.title), since, acts);
+}
+function swapButton(host, it) { const b = el("button", "quiet", "Swap"); b.type = "button"; b.prepend(ico("shuffle")); b.setAttribute("aria-expanded", "false"); b.onclick = () => openPicker(host, it, b); return b; }
+function row(it, kind) {
+  const done = isDone(it);
+  const r = el("li", "row " + tintOf(it) + (done ? " done" : ""));
+  const info = el("div", "tt");
+  info.append(el("span", "", it.title), el("span", "meta", kind === "follow" ? `${it.id} · ${tagOf(it)} · ${it.status}` : it.id));
+  if (kind === "follow") { r.append(info, button("Hide", () => hide(it), "quiet")); return r; }
+  const t = el("button", "tick" + (done ? " on" : ""));
+  t.type = "button"; t.setAttribute("aria-label", done ? `${it.title}: done` : `Mark ${it.title} done`);
+  t.append(ico("check"));
+  t.disabled = done;
+  t.onclick = () => act(() => tickDone(it));
+  r.append(t, info, el("span", "tag", tagOf(it)));
+  if (!done) { const a = el("div", "acts"); a.append(button("I'm working on it", () => checkOut(it)), swapButton(r, it)); r.append(a); }
+  return r;
+}
+async function openPicker(host, old, btn) {
+  const open = host.querySelector(".picker");
+  if (open) { open.remove(); btn.setAttribute("aria-expanded", "false"); return; }
+  btn.setAttribute("aria-expanded", "true");
+  const box = el("div", "picker", "Looking for Ready issues in this cycle...");
+  host.append(box);
+  try {
+    const opts = await cycleReady();
+    box.replaceChildren(document.createTextNode(opts.length ? `Swap ${old.id} for:` : "No Ready issues in this cycle's main projects."));
+    for (const o of opts.slice(0, 8)) box.append(button(`${o.id}  ${o.title}`, () => swapTo(old, o)));
+  } catch (e) { box.textContent = friendly(e); }
+}
+function render() {
+  renderNow();
+  const coId = S.co?.issue.id;
+  const m = counted();
+  const list = m.filter((i) => i.id !== coId).sort((a, b) => isDone(a) - isDone(b));
+  $("main").replaceChildren(...list.map((i) => row(i, "main")));
+  if (!m.length) $("main").append(el("li", "empty", "Nothing labelled Today yet."));
+  const over = m.length - CONFIG.CAP;
+  $("count").textContent = `${m.length} of ${CONFIG.CAP}` + (over > 0 ? ` · ${over} over` : "");
+  const fu = S.today.filter(isFollow);
+  $("fuH").hidden = !fu.length;
+  $("fu").replaceChildren(...fu.map((i) => row(i, "follow")));
+  $("pull").replaceChildren(...(allDone() ? [el("p", "empty", "All done. Want one more?"), button("Pull one more", pullOne, "pen")] : []));
+}
+async function loadShelf() {
+  const box = $("shelfList"); box.replaceChildren(el("li", "empty", "Loading..."));
+  try {
+    const items = (await listIssues({ state: "Ready" })).filter((i) => i.project && !isMain(i) && !hasToday(i));
+    box.replaceChildren();
+    if (!items.length) box.append(el("li", "empty", "No Ready issues in other projects."));
+    for (const it of items.slice(0, 15)) {
+      const r = el("li", "row");
+      const info = el("div", "tt"); info.append(el("span", "", it.title), el("span", "meta", `${it.id} · ${it.project}`));
+      const a = el("div", "acts"); a.append(button("I'm working on it", async () => { await checkOut(it); $("shelf").open = false; }));
+      r.append(info, a); box.append(r);
+    }
+  } catch (e) { box.replaceChildren(el("li", "empty", friendly(e))); }
+}
+$("shelf").addEventListener("toggle", () => { if ($("shelf").open && mcp) loadShelf(); });
+$("cap").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const t = $("capText").value.trim();
+  if (!t || !mcp) return;
+  act(async () => { await capture(t); $("capText").value = ""; });
+});
+{ const d = new Date(); $("date").textContent = `${MON[d.getMonth()]} ${d.getDate()}`; }
+
+// Desktop
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  const sky = g.createLinearGradient(0, 16, 0, 240); sky.addColorStop(0, "#2b1b6e"); sky.addColorStop(.55, "#5b3fd0"); sky.addColorStop(1, "#9a7cf2");
+  g.fillStyle = sky; g.beginPath(); g.roundRect(16, 16, 224, 224, 56); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 22; g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(72, 132); g.lineTo(112, 172); g.lineTo(188, 88); g.stroke();
+  return c.toDataURL("image/png");
+}
+const FLOAT = { frame: false, alwaysOnTop: true, dragHeight: 0 };
+const isFloating = (o) => o?.frame === false && o?.alwaysOnTop === true;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const extras = { shortcut: false, tray: false };
+async function registerExtras(d, st) {
+  const toggle = () => { (document.visibilityState === "visible" ? d.window.hide() : d.window.show()).catch(() => {}); };
+  if (!extras.shortcut && st.shortcuts === "granted")
+    extras.shortcut = await d.globalShortcut.register(CONFIG.SHORTCUT, toggle).catch((e) => { diag("shortcut " + e.message); return false; });
+  if (!extras.tray && st["menu-bar"] === "granted")
+    extras.tray = await d.tray.set({ title: "Today", toolTip: "Show or hide the Today board", menu: [{ label: "Show or hide Today", click: toggle }] }).catch((e) => { diag("tray " + e.message); return false; });
+}
+async function startDesktop() {
+  const d = await window.claude?.use?.("desktop").catch(() => null);
+  if (!d) return;
+  const tools = $("tools");
+  if (!d.window) {
+    const s = await d.install?.state().catch(() => "unavailable");
+    const canOpen = s === "installed" && d.install.open;
+    if (canOpen || s === "available") {
+      const b = el("button", "quiet", canOpen ? "Open app" : "Install as app"); b.type = "button";
+      b.onclick = () => { b.disabled = true; d.install[canOpen ? "open" : "request"]().catch((e) => diag("install " + errCode(e))).finally(() => { b.disabled = false; }); };
+      tools.append(b);
+    }
+    return;
+  }
+  d.app?.dock?.setIcon(drawIcon()).catch((e) => diag("icon " + e.message));
+  const st = await d.permissions.state().catch(() => ({}));
+  const want = lsGet("float") === "1";
+  if (want && st.overlay === "granted") {
+    // Only call setOptions when the window isn't floating yet: a differing call reloads the page.
+    const cur = await d.window.getOptions().catch(() => null);
+    if (cur && !isFloating(cur.applied)) d.window.setOptions(FLOAT).catch((e) => diag("float " + e.message));
+  }
+  registerExtras(d, st);
+  const fl = el("button", "quiet", want ? "Unfloat" : "Float on top"); fl.type = "button";
+  fl.onclick = async () => {
+    if (fl.disabled) return;
+    fl.disabled = true;
+    const on = lsGet("float") !== "1";
+    try {
+      const got = await d.permissions.request(["overlay", "shortcuts", "menu-bar"]);
+      await registerExtras(d, got);
+      if (on && got.overlay !== "granted") { say("Floating needs the overlay permission."); return; }
+      lsSet("float", on ? "1" : "0");
+      if (on) await d.window.place({ pin: "top_right", width: 400, height: 680 }).catch(() => {});
+      const r = await d.window.setOptions(on ? FLOAT : {});
+      if (r.applied === "next_open") say("Quit and reopen the app to finish.");
+      fl.textContent = on ? "Unfloat" : "Float on top";
+    } catch (e) { lsSet("float", on ? "0" : "1"); say("Couldn't change the window: " + (e?.message ?? "refused")); }
+    finally { fl.disabled = false; }
+  };
+  tools.append(fl);
+}
+
+async function init() {
+  startDesktop().catch((e) => diag("desktop " + e.message));
+  mcp = await window.claude?.use?.("mcp").catch((e) => { diag("use(mcp) " + errCode(e)); return null; });
+  if (!mcp) { say("The Linear connector isn't available in this view.", true); return; }
+  await load();
+  const pickerOpen = () => !!document.querySelector(".picker");
+  setInterval(() => { if (!busy && !pickerOpen() && document.visibilityState === "visible") load(); }, 60000);
+  setInterval(() => { const s = document.querySelector("#now .since"); if (s) s.textContent = sinceText(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !busy && !pickerOpen()) load(); });
+}
+init().catch((e) => say("Failed to start: " + (e?.message ?? e)));
+}
+</script>
+</body>
+</html>
