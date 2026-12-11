@@ -33,9 +33,15 @@ export function isCheckoutCandidate(hasToday: boolean, project: string | null, m
 }
 
 /** A Linear identifier such as ASH-123. Anything else is ignored. */
-export function parseIdentifier(raw: string | null | undefined): string | null {
+export function parseIdentifier(
+  raw: string | null | undefined,
+  teamKey = process.env.LINEAR_TEAM_KEY || "ASH",
+): string | null {
   const m = (raw ?? "").trim().match(/^([A-Za-z][A-Za-z0-9]{0,9})-(\d{1,9})$/);
-  return m ? `${m[1].toUpperCase()}-${m[2]}` : null;
+  if (!m) return null;
+  // Only Ashton's own team: the server key can read other teams, and ?task= must not reach them.
+  if (m[1].toUpperCase() !== teamKey.toUpperCase()) return null;
+  return `${m[1].toUpperCase()}-${m[2]}`;
 }
 
 /** Statuses that mean the issue is finished, so ?task= falls back to the normal suggestion. */

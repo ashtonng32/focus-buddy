@@ -95,7 +95,7 @@ test("/api/today list: the client's own skip drops the checked-out task, not the
 test("?task= parsing", () => {
   assert.equal(parseIdentifier("ash-123"), "ASH-123");
   assert.equal(parseIdentifier(" ASH-7 "), "ASH-7");
-  for (const bad of ["", null, "123", "ASH-", "ASH-1; drop", "a b-1"]) assert.equal(parseIdentifier(bad), null);
+  for (const bad of ["", null, "123", "ASH-", "ASH-1; drop", "a b-1", "ENG-12"]) assert.equal(parseIdentifier(bad), null);
   assert.equal(isClosedStatus("Done"), true);
   assert.equal(isClosedStatus("In Progress"), false);
 });
