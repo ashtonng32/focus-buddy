@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today board</title>
-<meta name="claude:search" content="A desktop Today board for Linear tasks in Focus Buddy's look: a slim violet sky band with mountains and a sun over a soft lavender sheet. The main column shows the task you are working on as a large pastel card with how long it has been checked out, Check in, Done, Stuck and Swap, then up to five tasks for today as dense single-line rows tinted by project with a tick, id and project pill. A side column holds follow-ups, a quick capture box and a calm green break shelf. Keyboard shortcuts move and act on rows; it installs as a Mac app that can float on top. Also called a to-do list, daily focus card or time tracker.">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar"]}</script>
+<meta name="claude:search" content="A desktop Today board for Linear tasks in Focus Buddy's look: a slim violet sky band over a soft lavender sheet. A large pastel card shows the task you are working on and how long it has been checked out; below it up to five tasks for today as dense rows with full wrapped titles. A side column holds follow-ups, quick capture and a Stuck panel: a 15-minute break timer with a soft chime, talk it through with Claude, or mark it blocked. Installs as a Mac app that can float on top. Also called a to-do list or focus card.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&display=swap">
 <style>
@@ -41,12 +41,12 @@ header .wrap{position:relative;display:flex;align-items:center;justify-content:s
 .grid{display:grid;gap:4px}.side{display:grid;gap:22px;align-content:start}
 @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start}.side{position:sticky;top:16px}
  #main{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;column-gap:12px}#main>li{grid-column:1/-1}#main li.row{grid-template-columns:subgrid}
- #main .acts{position:absolute;right:6px;top:7px;padding-left:36px;border-radius:0 18px 18px 0;background:linear-gradient(90deg,transparent,var(--card) 32px)}}
+}
 button,a.btn{font:600 14px/1.2 var(--sans);min-height:36px;padding:0 15px;border-radius:999px;border:0;background:var(--white);color:var(--softfg);box-shadow:0 8px 20px -14px rgba(0,0,0,.45);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;transition:transform .15s,background-color .15s,box-shadow .15s}
 button:hover,a.btn:hover{box-shadow:0 10px 22px -12px rgba(60,40,140,.6)}button:active,a.btn:active{transform:scale(.98)}
 button.pen{background:var(--pri);color:#fff;box-shadow:0 10px 22px -10px rgba(91,63,208,.7)}button.pen:hover{background:var(--pri2)}
 button.soft,a.soft{background:var(--softbg);color:var(--softfg);box-shadow:none}button.soft:hover{background:color-mix(in srgb,var(--softbg) 80%,var(--pri))}
-a.outline{background:var(--pill);color:var(--softfg);box-shadow:inset 0 0 0 1px light-dark(#cfc4f5,#5a49a8)}a.outline:hover{background:var(--softbg)}
+.outline{background:var(--pill);color:var(--softfg);box-shadow:inset 0 0 0 1px light-dark(#cfc4f5,#5a49a8)}.outline:hover{background:var(--softbg)}
 button.quiet{background:none;box-shadow:none;color:var(--soft);font-weight:500;padding:0 10px;text-underline-offset:4px}button.quiet:hover{color:var(--ink);text-decoration:underline}
 header button.quiet{color:rgba(255,255,255,.88)}header button.quiet:hover{color:#fff}button.sm{min-height:30px;padding:0 12px;font-size:13px}button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2.5px solid var(--ring);outline-offset:2px}header :focus-visible{outline-color:#fff}
@@ -63,27 +63,33 @@ main h2{margin-top:26px}kbd{font:600 11px/1 var(--sans);padding:2px 5px;border-r
 .nacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}.nacts button.pen{min-height:40px;padding:0 22px;font-size:15px}
 .tag{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;line-height:1.3;background:var(--pill);color:var(--fg);white-space:nowrap;max-width:11em;overflow:hidden;text-overflow:ellipsis}
 ul{list-style:none;margin:0;padding:0}
-li.row{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;grid-template-areas:"tk ti id tg";align-items:center;gap:2px 12px;margin-top:6px;padding:6px 8px;border-radius:18px;background:var(--card);outline:2px solid transparent;outline-offset:1px;cursor:default;transition:outline-color .15s,box-shadow .15s}
+li.row{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;grid-template-areas:"tk ti id tg" ". ac ac ac";align-items:center;gap:2px 12px;margin-top:6px;padding:6px 8px;border-radius:18px;background:var(--card);outline:2px solid transparent;outline-offset:1px;cursor:default;transition:outline-color .15s,box-shadow .15s}
 li.row:hover{box-shadow:0 8px 20px -14px rgba(60,40,140,.55)}li.row.sel{outline-color:var(--ring)}
 .tick{grid-area:tk;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:var(--chip);color:var(--fg);box-shadow:none}.tick .ico{opacity:.35;transition:opacity .15s}
 .tick:hover .ico{opacity:.9}.tick.on{background:var(--fg);color:var(--card)}.tick.on .ico{opacity:1}.tick:disabled{opacity:1}
-.ti{grid-area:ti;font:400 17px/1.3 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.id{grid-area:id;font-size:13px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
-.row .tag{grid-area:tg;justify-self:start}.acts{display:flex;align-items:center;gap:2px;opacity:0;transition:opacity .15s}
-.row:hover .acts,.row:focus-within .acts,.row.sel .acts{opacity:1}.acts:empty{display:none!important}.done .ti{text-decoration:line-through;text-decoration-thickness:1px;color:var(--soft)}
+.ti{grid-area:ti;font:400 17px/1.3 var(--serif);overflow-wrap:anywhere;text-wrap:pretty;padding:4px 0}.id{grid-area:id;font-size:13px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .tag{grid-area:tg;justify-self:start}.acts{grid-area:ac;display:none;flex-wrap:wrap;align-items:center;gap:4px;padding-bottom:2px}
+.row:focus-within .acts,.row.sel .acts{display:flex}.acts:empty{display:none!important}.done .ti{text-decoration:line-through;text-decoration-thickness:1px;color:var(--soft)}
 .picker{grid-column:1/-1;margin:6px 0 2px;padding:8px;border-radius:18px;background:var(--white);box-shadow:var(--shadow);font-size:13px;color:var(--soft)}
 .picker button{width:100%;justify-content:flex-start;text-align:left;margin-top:2px;padding:7px 12px;min-height:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);font-weight:500;white-space:normal;overflow-wrap:anywhere}
 .picker button:hover{background:var(--softbg)}#now .picker{margin-top:12px}
 #fu li.row,#shelfList li.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ti ac" "id ac";padding:8px 6px 8px 14px}
 #fu li.row{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#fu .ti,#shelfList .ti{font:500 14px/1.3 var(--sans);white-space:normal;overflow-wrap:anywhere}
-#fu .id,#shelfList .id{white-space:normal;font-size:12px}#fu .acts,#shelfList .acts{grid-area:ac;opacity:1;display:flex}
+#fu .id,#shelfList .id{white-space:normal;font-size:12px}#fu .acts,#shelfList .acts{display:flex}
 #pull{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}#pull:empty{display:none}#pull .empty{font:italic 400 18px/1.3 var(--serif);color:var(--ink);padding:0 4px}
 form{display:flex;gap:8px;margin-top:8px}
 input[type=text]{flex:1;min-height:40px;font:15px var(--sans);padding:0 16px;border-radius:999px;border:0;background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#e3dcf7,#3b2e7e),var(--shadow)}
 input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::placeholder{color:var(--soft)}form button{min-height:40px}
 .hint{margin:6px 6px 0;font-size:12px;color:var(--soft)}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
-#shelf{border-radius:24px;background:var(--card)}#shelf>summary{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:24px}
-#shelf>summary:hover{background:color-mix(in srgb,var(--card) 85%,var(--fg))}#shelf .chip{width:40px;height:40px}
-.st{flex:1;display:flex;flex-direction:column}.st b{font:400 18px/1.2 var(--serif)}.st small{font-size:12px;color:var(--soft)}.chev{color:var(--soft);transition:transform .15s}
+#shelf{margin-top:10px;border-radius:20px;box-shadow:inset 0 0 0 1.5px var(--line)}#shelf>summary{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:20px}
+#shelf>summary:hover{background:var(--pill)}#shelf .st b{font:500 14px/1.3 var(--sans)}
+.st{flex:1;display:flex;flex-direction:column}.st b{font:400 18px/1.2 var(--serif)}.st small{font-size:12px;color:var(--soft)}
+.stuck{display:grid;gap:6px}#now .stuck{margin-top:14px;padding:6px;border-radius:24px;background:var(--white)}
+.stuck .opt{width:100%;min-height:54px;padding:7px 14px 7px 7px;justify-content:flex-start;gap:12px;text-align:left;white-space:normal;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:none}
+.stuck .opt:hover{background:color-mix(in srgb,var(--card) 85%,var(--fg))}.opt .chip{width:40px;height:40px}.opt b{font-weight:400}.opt small{font-weight:400}.opt kbd{opacity:.8}
+.opt:disabled,.opt[aria-disabled=true]{opacity:.5;cursor:default;pointer-events:none}a.opt:not([href]){pointer-events:none}
+#brk{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px;padding:14px 22px;border-radius:26px;background:var(--card);box-shadow:var(--shadow)}
+#brk .big{font:400 clamp(40px,6vw,58px)/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--fg)}#brk .st{min-width:9em}#brk .nacts{margin-left:auto}.chev{color:var(--soft);transition:transform .15s}
 #shelf[open] .chev{transform:rotate(90deg)}#shelfList{padding:0 8px 8px}#shelfList li.row{background:var(--pill)}
 #diagBox summary{display:inline-flex;align-items:center;min-height:28px;padding:0 4px;font-size:12px;color:var(--soft)}#diagBox summary:hover{color:var(--ink)}
 #diag{font-size:12px;max-height:160px;overflow:auto;white-space:pre-wrap;color:var(--soft);margin:0}.empty{color:var(--soft);padding:8px 6px;margin:0;font-size:14px}
@@ -91,29 +97,30 @@ input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::plac
 #keys{position:fixed;z-index:5;right:20px;bottom:20px;width:min(320px,calc(100vw - 32px));padding:16px 18px;border-radius:22px;background:var(--white);color:var(--ink);box-shadow:0 20px 50px -20px rgba(30,20,80,.6)}
 #keys dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 12px;font-size:14px}#keys dt{white-space:nowrap}#keys dd{margin:0;color:var(--soft)}
 @media (max-width:759px){header .wrap{padding-bottom:48px}h1{font-size:20px}.sun{bottom:28px}.hide-c{display:none}
- .side>.panel{display:none}body[data-show=cap] #pCap,body[data-show=fu] #pFu,body[data-show=shelf] #pShelf{display:block}#ctog{display:flex}
+ .side>.panel{display:none}body[data-show=cap] #pCap,body[data-show=fu] #pFu,body[data-show=stuck] #pStuck{display:block}#ctog{display:flex}
  #now{padding:14px 16px 16px}#now .t{font-size:23px}.nacts{margin-left:0}.nrow{gap:10px}
- li.row{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"tk ti tg" "tk id tg" ". ac ac"}.acts{grid-area:ac;display:none;opacity:1}.row.sel .acts,.row:focus-within .acts{display:flex}}
+ li.row{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"tk ti tg" "tk id tg" ". ac ac"}#brk{padding:12px 16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active,a.btn:active{transform:none}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.289 1.723l.311.454"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.289 1.723l.311.454"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol></svg>
 <header>
   <div class="sun" aria-hidden="true"></div>
   <svg class="art" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"> <defs><g id="rng"><path d="M0 200V118l54-52 40 36 62-70 66 74 48-38 56 50 38-24 36 26v80Z" fill="var(--far)" opacity=".75"/> <path d="M0 200v-58l44-34 54 46 50-52 70 60 52-36 70 52 60-28v50Z" fill="var(--mid)" opacity=".9"/> <path d="M0 200v-26c40-30 84-34 130-10 44 22 84 16 128-6 48-24 98-14 142 12v30Z" fill="var(--near)"/></g></defs> <g transform="translate(0 2) scale(1 .5)"><use href="#rng"/><use href="#rng" transform="translate(800 0) scale(-1 1)"/><use href="#rng" transform="translate(800 0)"/></g> </svg>
   <div class="wrap"><div class="title"><h1>Today, <em>one thing</em> at a time</h1><p class="sub" style="margin:0"><span id="date"></span><span id="count" class="glass"></span></p></div><div class="htools"><button type="button" class="quiet" id="keysBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button><span id="tools"></span></div></div></header>
 <div class="sheet"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="wrap grid"><main>
   <div id="msg" role="status">Loading from Linear...</div>
+  <section id="brk" class="t-sage" aria-label="Break timer" aria-live="polite" hidden></section>
   <section id="now" class="idle" aria-label="Checked out"><p class="lbl">Now</p><p class="t">Nothing checked out. Pick one below.</p></section>
   <div id="pull"></div>
   <h2>Today <small class="hide-c"><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>?</kbd> for keys</small></h2>
   <ul id="main" aria-label="Today"></ul>
-  <div id="ctog" role="group" aria-label="Show more"><button type="button" class="quiet sm" data-p="cap" aria-pressed="false" title="Quick capture (n)">Capture</button><button type="button" class="quiet sm" data-p="fu" aria-pressed="false" title="Blocked or in review">Follow-ups</button><button type="button" class="quiet sm" data-p="shelf" aria-pressed="false" title="Something calm from another project">Break</button></div></main>
+  <div id="ctog" role="group" aria-label="Show more"><button type="button" class="quiet sm" data-p="cap" aria-pressed="false" title="Quick capture (n)">Capture</button><button type="button" class="quiet sm" data-p="fu" aria-pressed="false" title="Blocked or in review">Follow-ups</button><button type="button" class="quiet sm" data-p="stuck" aria-pressed="false" title="Break, talk it through, or moved it forward">Stuck?</button></div></main>
 <aside class="side">
   <section class="panel" id="pFu"><h2>Follow-ups <small>Blocked or in review</small></h2><ul id="fu"></ul></section>
   <section class="panel" id="pCap"><h2>Quick capture</h2><form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200" autocomplete="off"><button class="pen" type="submit">Add</button></form><p class="hint">Goes to Backlog with no project. <kbd>n</kbd> to jump here.</p></section>
-  <section class="panel" id="pShelf"><details id="shelf" class="t-sage"><summary><span class="chip"><svg class="ico"><use href="#i-coffee"/></svg></span><span class="st"><b>I need a break</b><small>Something calm from another project</small></span><svg class="ico chev"><use href="#i-chev"/></svg></summary><ul id="shelfList"></ul></details></section>
+  <section class="panel" id="pStuck"><h2>Stuck? <small>for the task you're on</small></h2><div id="stuckSide"></div><details id="shelf" class="t-sage"><summary><span class="st"><b>Or do something lighter</b><small>Ready tasks from other projects</small></span><svg class="ico chev"><use href="#i-chev"/></svg></summary><ul id="shelfList"></ul></details></section>
   <details id="diagBox"><summary>Diagnostics</summary><pre id="diag"></pre></details></aside></div></div>
-<div id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden><p class="lbl">Keyboard</p><dl><dt><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd></dt><dd>Move between tasks</dd><dt><kbd>Enter</kbd></dt><dd>I'm working on it</dd><dt><kbd>d</kbd></dt><dd>Done</dd><dt><kbd>c</kbd></dt><dd>Check in the task you're on</dd><dt><kbd>s</kbd></dt><dd>Swap</dd><dt><kbd>n</kbd> or <kbd>/</kbd></dt><dd>Quick capture</dd><dt><kbd>h</kbd></dt><dd>Hide a follow-up</dd><dt><kbd>Esc</kbd></dt><dd>Close pickers and this</dd><dt><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd></dt><dd>Show or hide the app</dd></dl><button type="button" class="soft sm" id="keysClose">Close</button></div>
+<div id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden><p class="lbl">Keyboard</p><dl><dt><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd></dt><dd>Move between tasks</dd><dt><kbd>Enter</kbd></dt><dd>I'm working on it</dd><dt><kbd>d</kbd></dt><dd>Done</dd><dt><kbd>c</kbd></dt><dd>Check in the task you're on</dd><dt><kbd>s</kbd></dt><dd>Swap</dd><dt><kbd>n</kbd> or <kbd>/</kbd></dt><dd>Quick capture</dd><dt><kbd>h</kbd></dt><dd>Hide a follow-up</dd><dt><kbd>b</kbd></dt><dd>Break: 15-minute timer</dd><dt><kbd>t</kbd></dt><dd>Talk it through with Claude</dd><dt><kbd>m</kbd></dt><dd>Moved it forward (Blocked)</dd><dt><kbd>Esc</kbd></dt><dd>Close pickers and this</dd><dt><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd></dt><dd>Show or hide the app</dd></dl><button type="button" class="soft sm" id="keysClose">Close</button></div>
 <script type="module">
 {
 const CONFIG = {
@@ -124,6 +131,7 @@ const CONFIG = {
   FOCUS_BUDDY_URL: "https://focus-buddy-lime.vercel.app",
   SHORTCUT: "Alt+Shift+T",
   DAY_ENDS: [20, 30], // the 8:30 pm check-in: Done issues count from the last one
+  BREAK_MIN: 15, // I need a break timer (decision 0013)
 };
 const FOLLOW_STATUSES = ["Blocked", "In Review"];
 const FIELDS = ["id", "title", "status", "statusType", "labels", "project", "completedAt", "updatedAt"];
@@ -142,7 +150,7 @@ const isFollow = (i) => FOLLOW_STATUSES.includes(i.status);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function lastDayEnd() { const d = new Date(); d.setHours(CONFIG.DAY_ENDS[0], CONFIG.DAY_ENDS[1], 0, 0); if (d > new Date()) d.setDate(d.getDate() - 1); return d; }
 
-let mcp = null, S = { today: [], co: null }, busy = false, loadSeq = 0, selId = null;
+let mcp = null, S = { today: [], co: null }, busy = false, loadSeq = 0, selId = null, stuckOpen = false, desk = null;
 
 function friendly(e) {
   switch (errCode(e)) {
@@ -281,10 +289,79 @@ function ico(name) { const s = document.createElementNS(NS, "svg"); s.setAttribu
 function button(label, fn, cls, tip) { const b = el("button", cls || "", label); b.type = "button"; if (tip) b.title = tip; b.onclick = () => act(() => fn(b)); return b; }
 const tagOf = (it) => CONFIG.TAGS[it.project] ?? it.project ?? "No project";
 const tintOf = (it) => "t-" + (CONFIG.TINTS[it.project] ?? "plain");
-function stuckLink(it) {
-  const u = CONFIG.FOCUS_BUDDY_URL + "/?task=" + encodeURIComponent(it.id);
-  if (!u.startsWith("https://")) return null;
-  const a = el("a", "btn outline", "Stuck?"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = "Start a Focus Buddy timer on this task"; return a;
+// Stuck? (decision 0013): stays in the app. Acts on the checked-out task, else the selected open row.
+const target = () => S.co?.issue ?? [S.today.find((i) => i.id === selId)].find((i) => i && !isDone(i)) ?? null;
+const talkPrompt = (it) => `I'm stuck on a task and want to talk it through. The task is "${it.title}" (${it.id}${it.project ? ", " + it.project : ""}). ` +
+  "Help me work out what's in the way, then break it into small steps, starting with one I can do in 10 minutes. Ask me one question at a time.";
+const talkUrl = (it) => "claude://claude.ai/new?q=" + encodeURIComponent(talkPrompt(it)); // Claude desktop deep link: opens the app, not a browser
+function opt(tag, tint, icon, title, sub, key) {
+  const o = el(tag, "btn opt " + tint), c = el("span", "chip"), t = el("span", "st");
+  if (tag === "button") o.type = "button";
+  c.append(ico(icon)); t.append(el("b", null, title), el("small", null, sub)); o.append(c, t, el("kbd", null, key)); return o;
+}
+function stuckOptions() {
+  const box = el("div", "stuck"), it = target(), none = "Check out a task or select a row first";
+  const b = opt("button", "t-sage", "coffee", "I need a break", `${CONFIG.BREAK_MIN}-minute timer, then a soft chime`, "b");
+  b.title = "Start a break timer (b)"; b.onclick = startBreak;
+  const t = opt("a", "t-violet", "chat", "Talk it through", it ? `With Claude: steps for ${it.id}` : none, "t");
+  if (it) { t.href = talkUrl(it); t.target = "_blank"; t.rel = "noopener"; t.title = "Open Claude with a prompt about this task (t)"; t.onclick = () => talked(it); }
+  else { t.setAttribute("aria-disabled", "true"); t.title = none; }
+  const m = opt("button", "t-sunset mv", "arrow", "Moved it forward", "Hit a road block: check in as Blocked", "m");
+  m.disabled = !it || it.status === "Blocked"; m.title = !it ? none : m.disabled ? "Already Blocked" : "Check in and set to Blocked (m)";
+  m.onclick = () => act(() => movedForward(it));
+  box.append(b, t, m); return box;
+}
+const renderStuck = () => $("stuckSide").replaceChildren(stuckOptions());
+function talked(it) {
+  const p = talkPrompt(it);
+  navigator.clipboard?.writeText(p).then(() => say(`Opening Claude about ${it.id}. The prompt is copied too: paste it into a new chat if Claude didn't open.`))
+    .catch(() => say(`Opening Claude about ${it.id}.`));
+}
+async function movedForward(it) {
+  if (S.co && S.co.issue.id === it.id) await checkIn(S.co, "Blocked"); else await setState(it.id, "Blocked");
+  stuckOpen = false;
+  say(hasToday(it) ? "Moved forward. It's in Follow-ups." : `Moved forward. ${it.id} is Blocked in Linear.`);
+}
+// Break timer: end time in local storage so it survives a reload; chime with Web Audio, notification if allowed.
+let actx = null, brkState = "", brkTimer = 0;
+const brkEnd = () => Number(lsGet("breakEnd")) || 0;
+function audio() { try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.().catch(() => {}); } catch (e) { diag("audio " + e.message); } }
+function chime() {
+  audio(); if (!actx) return;
+  const t0 = actx.currentTime + 0.05;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * 0.3;
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1.9);
+  });
+}
+const notify = (body) => desk?.notification && desk.permissions.state("notifications")
+  .then((s) => s === "granted" && desk.notification.show({ body: body.slice(0, 300) })).catch((e) => diag("notify " + e.message));
+function startBreak() {
+  audio(); // created on the click or key press, so the chime may play later
+  desk?.permissions?.state("notifications").then((s) => s === "prompt" && desk.permissions.request(["notifications"])).catch(() => {});
+  setBreak(Date.now() + CONFIG.BREAK_MIN * 60000); stuckOpen = false; renderNow(); $("brk").querySelector("button")?.focus();
+}
+function setBreak(end) { lsSet("breakEnd", end ? String(end) : ""); brkState = ""; brkTick(); }
+function brkTick() {
+  clearTimeout(brkTimer);
+  const box = $("brk"), end = brkEnd(), left = end - Date.now(), st = !end ? "" : left > 0 ? "run" : "over";
+  box.hidden = !st;
+  if (st !== brkState) {
+    brkState = st;
+    if (st === "over") { chime(); notify(`Break's over. Back to ${S.co?.issue.title ?? "your Today list"}.`); }
+    const acts = el("div", "nacts"), more = el("button", "soft sm", "+5 min"); more.type = "button";
+    more.onclick = () => setBreak(Math.max(brkEnd(), Date.now()) + 5 * 60000);
+    const stop = el("button", st === "over" ? "pen" : "quiet sm", st === "over" ? "Back to it" : "Cancel"); stop.type = "button"; stop.onclick = () => setBreak(0);
+    acts.append(more, stop);
+    const txt = el("span", "st"); txt.append(el("b", null, st === "over" ? "Break's over" : "On a break"), el("small", "until"));
+    if (st) box.replaceChildren(el("span", "big"), txt, acts);
+  }
+  if (!st) return;
+  box.querySelector(".big").textContent = st === "over" ? "0:00" : `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+  box.querySelector(".until").textContent = st === "over" ? "Welcome back. One thing at a time." : `Back at ${hm(new Date(end))}`;
+  if (st === "run") brkTimer = setTimeout(brkTick, (left % 1000) + 20);
 }
 function sinceText() {
   if (!S.co) return "";
@@ -295,15 +372,19 @@ function sinceText() {
 function renderNow() {
   const box = $("now"), co = S.co?.issue;
   box.className = co ? tintOf(co) : "idle";
-  if (!co) { box.replaceChildren(el("p", "lbl", "Now"), el("p", "t", "Nothing checked out. Pick one below.")); return; }
+  if (!co) { stuckOpen = false; box.replaceChildren(el("p", "lbl", "Now"), el("p", "t", "Nothing checked out. Pick one below.")); return; }
   const head = el("div", "nhead"); head.append(el("p", "lbl", `Now · ${co.id}`), el("span", "tag", tagOf(co)));
   const since = el("div", "since-card"), chip = el("span", "chip"); chip.append(ico("clock")); since.append(chip, el("p", "since", sinceText()));
   const acts = el("div", "nacts");
   acts.append(button("Check in", () => checkIn(S.co, "Ready"), "pen", "Check in, back to Ready (c)"), button("Done", () => checkIn(S.co, "Done"), "soft", "Check in as Done (d)"));
-  const s = stuckLink(co); if (s) acts.append(s);
+  const sb = el("button", "outline", "Stuck?"); sb.type = "button"; sb.title = "Break, talk it through, or moved it forward";
+  sb.setAttribute("aria-expanded", String(stuckOpen));
+  sb.onclick = () => { stuckOpen = !stuckOpen; renderNow(); if (stuckOpen) $("now").querySelector(".stuck .opt")?.focus(); };
+  acts.append(sb);
   if (S.today.some((i) => i.id === co.id)) acts.append(swapButton(box, co));
   const nrow = el("div", "nrow"); nrow.append(since, acts);
   box.replaceChildren(head, el("p", "t", co.title), nrow);
+  if (stuckOpen) box.append(stuckOptions());
 }
 function swapButton(host, it) {
   const b = el("button", "quiet sm swap", "Swap"); b.type = "button"; b.prepend(ico("shuffle")); b.title = "Swap for a Ready issue in this cycle (s)";
@@ -336,6 +417,7 @@ function row(it, kind) {
 function closePickers() {
   document.querySelectorAll(".picker").forEach((p) => p.remove());
   document.querySelectorAll(".swap").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  if (stuckOpen) { stuckOpen = false; renderNow(); }
 }
 async function openPicker(host, old, btn) {
   const open = host.querySelector(".picker");
@@ -365,6 +447,7 @@ function render() {
   if (!fu.length) $("fu").append(el("li", "empty", "Nothing blocked or in review."));
   document.querySelector('#ctog [data-p="fu"]').textContent = fu.length ? `Follow-ups · ${fu.length}` : "Follow-ups";
   $("pull").replaceChildren(...(allDone() ? [el("p", "empty", "All done. Want one more?"), button("Pull one more", pullOne, "pen")] : []));
+  renderStuck();
 }
 async function loadShelf() {
   const box = $("shelfList"); box.replaceChildren(el("li", "empty", "Loading..."));
@@ -389,7 +472,6 @@ function showPanel(p, force) {
   const on = force ?? document.body.dataset.show !== p;
   document.body.dataset.show = on ? p : "";
   document.querySelectorAll("#ctog button").forEach((b) => b.setAttribute("aria-pressed", String(on && b.dataset.p === p)));
-  if (on && p === "shelf" && !$("shelf").open) $("shelf").open = true;
 }
 document.querySelectorAll("#ctog button").forEach((b) => { b.onclick = () => showPanel(b.dataset.p); });
 
@@ -403,6 +485,7 @@ function setSel(id) {
     r.classList.toggle("sel", on); r.setAttribute("aria-selected", String(on));
     if (on) r.scrollIntoView({ block: "nearest" });
   }
+  renderStuck();
 }
 function move(dir) {
   const rows = selRows(); if (!rows.length) return;
@@ -428,6 +511,9 @@ document.addEventListener("keydown", (e) => {
     case "c": if (S.co) act(() => checkIn(S.co, "Ready")); else return; break;
     case "s": { const b = (open ? r : !it && S.co ? $("now") : null)?.querySelector(".swap"); if (b) b.click(); else return; break; }
     case "h": if (it && kind === "follow") act(() => hide(it)); else return; break;
+    case "b": if (!brkEnd()) startBreak(); else return; break;
+    case "t": { const a = document.querySelector("#stuckSide a.opt[href]"); if (a) a.click(); else return; break; }
+    case "m": { const b = document.querySelector("#stuckSide .mv"); if (b && !b.disabled) b.click(); else return; break; }
     case "n": case "/": showPanel("cap", true); $("capText").focus(); break;
     case "?": keysOpen($("keys").hidden); break;
     default: return;
@@ -472,6 +558,7 @@ async function startDesktop() {
     }
     return;
   }
+  desk = d;
   d.app?.dock?.setIcon(drawIcon()).catch((e) => diag("icon " + e.message));
   const st = await d.permissions.state().catch(() => ({}));
   const want = lsGet("float") === "1";
@@ -503,6 +590,8 @@ async function startDesktop() {
 }
 
 async function init() {
+  if (brkEnd() && brkEnd() <= Date.now()) setBreak(0); else brkTick(); // a break that ended while closed doesn't chime
+  renderStuck();
   startDesktop().catch((e) => diag("desktop " + e.message));
   mcp = await window.claude?.use?.("mcp").catch((e) => { diag("use(mcp) " + errCode(e)); return null; });
   if (!mcp) { say("The Linear connector isn't available in this view.", true); return; }

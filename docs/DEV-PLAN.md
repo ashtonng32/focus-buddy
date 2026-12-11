@@ -65,6 +65,16 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 - [x] **Check in** updates the comment to "Checked out 9:05 – checked in 10:40 (95 min)" and sets Ready or Done
 - [x] Reopening the board finds the checked-out issue from Linear, not from local storage
 
+**1f. Stuck? stays in the app; full titles** ([0013](decisions/0013-stuck-options-on-the-mac-board.md))
+
+- [x] Task titles wrap in full everywhere; row actions get their own line under the title (selected or focused row)
+- [x] Stuck? opens an in-app panel (wide and compact), no website link
+- [x] I need a break: 15-minute timer with countdown, +5 min, Cancel, chime and notification; survives a reload; break shelf kept under it
+- [x] Talk it through: Claude desktop deep link with a ready prompt, prompt copied as a fallback
+- [x] Moved it forward: check in and set Blocked; shows in Follow-ups
+- [x] Keys `b`, `t`, `m`; shortcut sheet updated
+- [ ] Publish and check the deep link, chime and notification in the installed app (Ashton)
+
 **1e. Desktop-first layout** ([0010](decisions/0010-artifact-is-the-mac-app.md))
 
 - [x] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
@@ -154,6 +164,7 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 
 | Date | Change | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-10 | Added 1f: Stuck? stays in the Mac app (break timer, talk it through, moved it forward) and full titles | Ashton ([0013](decisions/0013-stuck-options-on-the-mac-board.md)) | Ashton |
 | 2026-12-10 | The artifact is the Mac app, laid out for desktop (1e); the website is the phone | Ashton ([0010](decisions/0010-artifact-is-the-mac-app.md)) | Ashton |
 | 2026-12-10 | Phase 2 is back: a Today page in Focus Buddy for the phone | The artifact only opens inside the Claude app on the Pixel ([0009](decisions/0009-phone-today-page-in-focus-buddy.md)) | Ashton |
 | 2026-12-10 | Predictit added; Done clears stale Today labels; Duet keeps Ready stocked (Phase 4) | Ashton's answers ([0008](decisions/0008-done-clears-stale-today-labels.md)) | Ashton |
