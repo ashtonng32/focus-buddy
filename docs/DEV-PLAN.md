@@ -90,11 +90,11 @@ Same rules as the Mac board: "Linear rules" above and decisions [0003](decisions
 
 **2a. Server: board rules and API** (estimate 3)
 
-- [ ] `lib/server/board/rules.ts`: pure functions for the rules (what counts toward 5, the 8:30 pm cut-off, follow-ups, Pull one more allowed, the check-out comment text and parser, project tags). Tests with `node --test`
-- [ ] Linear provider: read the Today board in as few calls as possible (Today issues by state, Done since the cut-off, checked-out issue and its open comment, current cycle's Ready issues in main projects, break shelf)
-- [ ] `GET /api/board`: one call returns everything the page shows. Short server cache (10 s), cleared on every write
-- [ ] `POST /api/board` with an `action`: `checkout`, `checkin` (Ready or Done), `done`, `hide`, `swap`, `pull`, `capture`, `break`. Inputs checked; identifiers limited to team ASH; the Linear key never leaves the server; Linear errors come back as calm, short messages
-- [ ] Done also closes open sub-issues (reuse `markDone`) and sweeps stale Today labels (0008)
+- [x] `lib/server/board/rules.ts`: pure functions for the rules (what counts toward 5, the 8:30 pm cut-off, follow-ups, Pull one more allowed, the check-out comment text and parser, project tags). Tests with `node --test`
+- [x] Linear provider: read the Today board in as few calls as possible (Today issues by state, Done since the cut-off, checked-out issue and its open comment, current cycle's Ready issues in main projects, break shelf)
+- [x] `GET /api/board`: one call returns everything the page shows. Short server cache (10 s), cleared on every write
+- [x] `POST /api/board` with an `action`: `checkout`, `checkin` (Ready or Done), `done`, `hide`, `swap`, `pull`, `capture`, `break`. Inputs checked; identifiers limited to team ASH; the Linear key never leaves the server; Linear errors come back as calm, short messages
+- [x] Done also closes open sub-issues (reuse `markDone`) and sweeps stale Today labels (0008). Choices in [0011](decisions/0011-board-api-choices.md)
 
 **2b. Today screen** (estimate 3)
 

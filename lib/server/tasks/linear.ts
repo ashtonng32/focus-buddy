@@ -62,7 +62,12 @@ const hiddenProjects = () =>
     .map((p) => p.trim().toLowerCase())
     .filter(Boolean);
 
-const isHidden = (i: IssueNode) => Boolean(i.project && hiddenProjects().includes(i.project.name.trim().toLowerCase()));
+export const isHiddenProject = (name: string | null | undefined) => Boolean(name && hiddenProjects().includes(name.trim().toLowerCase()));
+const isHidden = (i: IssueNode) => isHiddenProject(i.project?.name);
+
+/** Shared with the Today board (lib/server/board): one Linear client, one env reader, one Today cache. */
+export const linearRequest = (query: string, variables: Record<string, unknown> = {}) => linear().client.request(query, variables);
+export const requireEnv = need;
 
 function parseIssue(i: IssueNode): Task {
   return {
@@ -80,6 +85,9 @@ function parseIssue(i: IssueNode): Task {
 
 // Cache Today for 60 seconds; cleared whenever we write.
 let cache: { at: number; tasks: Task[] } | null = null;
+export const clearTodayCache = () => {
+  cache = null;
+};
 
 async function fetchToday(): Promise<Task[]> {
   if (cache && Date.now() - cache.at < 60_000) return cache.tasks;
