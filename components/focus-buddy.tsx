@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PushSetup } from "@/components/push-setup";
 import {
   BreakScreen,
@@ -53,6 +53,16 @@ export function FocusBuddy() {
   const [copied, setCopied] = useState<boolean | null>(null);
   const [waitingFor, setWaitingFor] = useState<{ id: string; title: string } | null>(null);
   const now = useNow(Boolean(session));
+  // ?task=ASH-123 (from the board's Stuck?): the first suggestion is that issue. Read once, then dropped from the URL.
+  const requestedTask = useRef<string | null>(null);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const t = url.searchParams.get("task");
+    if (!t) return;
+    requestedTask.current = t;
+    url.searchParams.delete("task");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, []);
 
   // Back swipe: closes the suggested-task screen; never closes the app mid-block.
   useBackStack({
@@ -65,7 +75,10 @@ export function FocusBuddy() {
 
   async function openPreview(kind: Preview["kind"], mode: Mode, exclude: string[], fromSessionId?: string) {
     setBusy(true);
-    const tasks = await app.today(mode, exclude);
+    // Only the Start pick uses ?task=; a Switch (or any other preview) drops it so it can't take over.
+    const task = kind === "focus" ? requestedTask.current : null;
+    requestedTask.current = null;
+    const tasks = await app.today(mode, exclude, task);
     setBusy(false);
     setPreview({ kind, mode, tasks: tasks.length ? tasks : [NO_TASK], idx: 0, fromSessionId });
   }
