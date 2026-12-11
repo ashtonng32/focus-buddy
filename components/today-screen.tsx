@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, ChevronDown, Coffee, Plus, Timer, X } from "lucide-react";
+import { Check, ChevronDown, Coffee, Flag, MessageCircle, Plus, Timer, X } from "lucide-react";
 import type { Board, BoardIssue } from "@/lib/server/board/linear";
 import { countText, formatClock } from "@/lib/server/board/rules";
+import { BREAK_MS, EXTEND_MS, breakState, chime, countdownText, loadBreak, primeAudio, saveBreak, type BreakState } from "@/lib/break-timer";
+import { copyTalkPrompt, talkLink } from "@/lib/claude-link";
 import { Landscape } from "./art";
 import { Pill } from "./pill";
 import { Input } from "./ui/input";
@@ -36,6 +38,9 @@ export type TodayProps = {
   onCaptureFocused?: () => void;
   /** Preview only: fixed clock. */
   nowOverride?: number;
+  /** Preview only: start with the stuck sheet open, or a break running to this time. */
+  previewStuckSheet?: boolean;
+  previewBreakEnd?: number;
 };
 
 const padTop = "pt-[max(1.25rem,env(safe-area-inset-top))]";
@@ -88,6 +93,219 @@ function Chip({
     >
       {children}
     </button>
+  );
+}
+
+/* ---------------- Break timer ---------------- */
+
+// The end time is kept in localStorage (lib/break-timer.ts), so a break survives the app being closed.
+function useBreak(override?: number, initialEnd?: number) {
+  const [endsAt, setEndsAt] = useState<number | null>(initialEnd ?? null);
+  const [now, setNow] = useState(override ?? 0);
+  const chimed = useRef(false);
+  useEffect(() => {
+    if (override !== undefined) return;
+    const t = setTimeout(() => {
+      const at = Date.now();
+      const s = breakState(loadBreak(), at);
+      setNow(at);
+      if (s.kind === "over") chimed.current = true; // it ended while the app was closed: say so calmly, no chime
+      setEndsAt(s.kind === "none" ? null : s.endsAt);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [override]);
+  useEffect(() => {
+    if (override !== undefined || endsAt === null) return;
+    const id = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [override, endsAt]);
+  const state: BreakState = endsAt === null || now === 0 ? { kind: "none" } : breakState(String(endsAt), now);
+  useEffect(() => {
+    if (override === undefined && state.kind === "over" && !chimed.current) {
+      chimed.current = true;
+      chime();
+    }
+  }, [override, state.kind]);
+  const set = (end: number | null) => {
+    setEndsAt(end);
+    saveBreak(end);
+  };
+  return {
+    state,
+    /** Call from the click itself: mobile only allows audio that starts from a tap. */
+    start() {
+      primeAudio();
+      chimed.current = false;
+      setNow(Date.now());
+      set(Date.now() + BREAK_MS);
+    },
+    extend() {
+      primeAudio();
+      chimed.current = false;
+      const at = Date.now();
+      setNow(at);
+      set((state.kind === "running" ? state.endsAt : at) + EXTEND_MS);
+    },
+    clear() {
+      set(null);
+    },
+  };
+}
+
+function BreakCard({ state, onExtend, onClear }: { state: BreakState; onExtend: () => void; onClear: () => void }) {
+  if (state.kind === "none") return null;
+  const over = state.kind === "over";
+  return (
+    <section
+      aria-label="Break"
+      className="rise relative overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_18px_36px_-20px_rgba(20,70,70,0.8)]"
+      style={{ background: MODES.low.sky }}
+    >
+      <Landscape tone="low" className="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-30" />
+      <div className="relative flex flex-col gap-4 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">{over ? "Break" : "On a break"}</p>
+        {over ? (
+          <h2 className="font-display text-[2.4rem] leading-[1.1]">
+            Break&apos;s <em>over</em>
+          </h2>
+        ) : (
+          <p role="timer" aria-label="Time left on your break" className="font-display text-[5rem] leading-none tabular-nums">
+            {countdownText(state.remainingMs)}
+          </p>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <Pill variant="glass" onClick={onExtend} className="min-h-14! text-base">
+            +5 min
+          </Pill>
+          <Pill variant={over ? "light" : "glass"} onClick={onClear} className="min-h-14! text-base">
+            {over ? "Back to it" : "Cancel"}
+          </Pill>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Stuck options ---------------- */
+
+type StuckTask = { id: string; title: string } | null;
+
+function Option({
+  icon,
+  title,
+  hint,
+  tone,
+  disabled,
+  onClick,
+  href,
+}: {
+  icon: ReactNode;
+  title: string;
+  hint: string;
+  tone: "low" | "steady" | "flow";
+  disabled?: boolean;
+  onClick?: () => void;
+  href?: string;
+}) {
+  const m = MODES[tone];
+  const cls = `flex min-h-16 w-full items-center gap-3 rounded-[1.5rem] px-4 py-3 text-left transition active:scale-[0.99] ${m.card} ${
+    disabled ? "opacity-50" : ""
+  }`;
+  const body = (
+    <>
+      <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${m.iconBg} ${m.iconFg}`}>{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="font-display block text-xl leading-tight">{title}</span>
+        <span className="block text-sm text-[#5c5384]">{hint}</span>
+      </span>
+    </>
+  );
+  if (href && !disabled)
+    return (
+      <a href={href} onClick={onClick} className={cls}>
+        {body}
+      </a>
+    );
+  return (
+    <button disabled={disabled} onClick={onClick} className={cls}>
+      {body}
+    </button>
+  );
+}
+
+/** The three ways out when stuck, in order: break, talk it through, moved it forward. */
+function StuckOptions({
+  task,
+  busy,
+  copied,
+  onBreak,
+  onTalk,
+  onBlock,
+  shelf,
+}: {
+  task: StuckTask;
+  busy: boolean;
+  copied: boolean | null;
+  onBreak: () => void;
+  onTalk: () => void;
+  onBlock: () => void;
+  shelf?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Option icon={<Coffee className="size-5" />} title="I need a break" hint="15 minutes, then a gentle chime" tone="low" onClick={onBreak} />
+      {shelf}
+      <Option
+        icon={<MessageCircle className="size-5" />}
+        title="Talk it through"
+        hint="Open Claude to work it out or break it into steps"
+        tone="steady"
+        disabled={!task}
+        href={task ? talkLink(task.title, task.id, "Linear") : undefined}
+        onClick={onTalk}
+      />
+      {copied !== null && task && (
+        <p role="status" className="px-3 text-sm text-[#5c5384]">
+          {copied ? "Copied the message too. If Claude opens empty, paste it." : "If Claude opens empty, press and hold the message to copy it."}
+        </p>
+      )}
+      <Option
+        icon={<Flag className="size-5" />}
+        title="Moved it forward"
+        hint="I did all I could but ran into a road block"
+        tone="flow"
+        disabled={!task || busy}
+        onClick={onBlock}
+      />
+      {!task && <p className="px-3 text-sm text-[#6c6290]">Talk it through and Moved it forward need a task. Check one out first.</p>}
+    </div>
+  );
+}
+
+/** Frame for the bottom sheets: dim backdrop, close button, Escape. */
+function SheetFrame({ label, title, onClose, children }: { label: string; title: ReactNode; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col justify-end">
+      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[#1b1048]/45" />
+      <div
+        role="dialog"
+        aria-label={label}
+        className={`rise relative mx-auto flex max-h-[85dvh] w-full max-w-md flex-col gap-3 rounded-t-[2rem] bg-[#faf8ff] px-5 pt-5 shadow-[0_-14px_30px_-18px_rgba(60,40,140,0.55)] ${padBottom}`}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-2xl">{title}</h2>
+          <button aria-label="Close" onClick={onClose} className="flex size-11 items-center justify-center rounded-full bg-white ring-1 ring-[#e3dcf8]">
+            <X className="size-5 text-[#3d2a91]" />
+          </button>
+        </div>
+        <div className="overflow-y-auto">{children}</div>
+      </div>
+    </div>
   );
 }
 
@@ -255,46 +473,30 @@ function SwapSheet({
       live = false;
     };
   }, [onLoadPart]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[#1b1048]/45" />
-      <div
-        role="dialog"
-        aria-label="Swap for another task"
-        className={`rise relative mx-auto flex max-h-[80dvh] w-full max-w-md flex-col gap-3 rounded-t-[2rem] bg-[#faf8ff] px-5 pt-5 shadow-[0_-14px_30px_-18px_rgba(60,40,140,0.55)] ${padBottom}`}
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl">
-            Swap for <em>another</em>
-          </h2>
-          <button aria-label="Close" onClick={onClose} className="flex size-11 items-center justify-center rounded-full bg-white ring-1 ring-[#e3dcf8]">
-            <X className="size-5 text-[#3d2a91]" />
-          </button>
-        </div>
-        <div className="overflow-y-auto">
-          {issues === undefined && <div className="h-16 animate-pulse rounded-2xl bg-[#ece6ff]" />}
-          {issues === null && <p className="py-4 text-center text-sm text-[#6c6290]">Couldn&apos;t load that list. Close this and try again.</p>}
-          {issues && issues.length === 0 && (
-            <p className="py-4 text-center text-sm text-[#6c6290]">Nothing Ready in the current cycle to swap in.</p>
-          )}
-          {issues && issues.length > 0 && (
-            <IssuePicker
-              issues={issues}
-              busy={busy}
-              label="Swap in"
-              onPick={async (i) => {
-                if (await onAction({ action: "swap", id: fromId, newId: i.id })) onClose();
-              }}
-            />
-          )}
-        </div>
-      </div>
-    </div>
+    <SheetFrame
+      label="Swap for another task"
+      title={
+        <>
+          Swap for <em>another</em>
+        </>
+      }
+      onClose={onClose}
+    >
+      {issues === undefined && <div className="h-16 animate-pulse rounded-2xl bg-[#ece6ff]" />}
+      {issues === null && <p className="py-4 text-center text-sm text-[#6c6290]">Couldn&apos;t load that list. Close this and try again.</p>}
+      {issues && issues.length === 0 && <p className="py-4 text-center text-sm text-[#6c6290]">Nothing Ready in the current cycle to swap in.</p>}
+      {issues && issues.length > 0 && (
+        <IssuePicker
+          issues={issues}
+          busy={busy}
+          label="Swap in"
+          onPick={async (i) => {
+            if (await onAction({ action: "swap", id: fromId, newId: i.id })) onClose();
+          }}
+        />
+      )}
+    </SheetFrame>
   );
 }
 
@@ -310,16 +512,17 @@ function BreakShelf({ busy, onLoadPart, onAction }: { busy: boolean; onLoadPart:
     }
   }
   return (
-    <section className="rounded-[1.75rem] bg-[#e3f4eb] p-2">
-      <button onClick={toggle} aria-expanded={open} className="flex min-h-14 w-full items-center gap-3 rounded-[1.5rem] px-3 text-left">
-        <span className={`flex size-10 items-center justify-center rounded-full ${MODES.low.iconBg} ${MODES.low.iconFg}`}>
-          <Coffee className="size-5" />
-        </span>
-        <span className="font-display flex-1 text-xl">I need a break</span>
-        <ChevronDown className={`size-5 text-[#1f6b55] transition ${open ? "rotate-180" : ""}`} />
+    <section className="rounded-[1.5rem] px-1">
+      <button
+        onClick={toggle}
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center justify-center gap-1.5 text-sm font-medium text-[#1f6b55] underline-offset-4 hover:underline"
+      >
+        or do something lighter
+        <ChevronDown className={`size-4 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="flex flex-col gap-2 px-1 pb-2 pt-1">
+        <div className="flex flex-col gap-2 rounded-[1.5rem] bg-[#e3f4eb] p-2">
           {issues === undefined && <div className="h-14 animate-pulse rounded-2xl bg-white/60" />}
           {issues === null && <p className="px-3 py-2 text-sm text-[#1f6b55]">Couldn&apos;t load the shelf. Close it and try again.</p>}
           {issues && issues.length === 0 && <p className="px-3 py-2 text-sm text-[#1f6b55]">Nothing Ready on the break shelf.</p>}
@@ -448,7 +651,23 @@ export function TodayScreen(props: TodayProps) {
   const { view, busy, message, onAction, onLoadPart, onRetry, onStuck } = props;
   const now = useNow(props.nowOverride);
   const [swapFrom, setSwapFrom] = useState<string | null>(null);
+  const [stuckOpen, setStuckOpen] = useState(props.previewStuckSheet ?? false);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const brk = useBreak(props.nowOverride, props.previewBreakEnd);
   const board = view.kind === "board" ? view.board : null;
+  const task: StuckTask = board?.checkedOut ? { id: board.checkedOut.issue.id, title: board.checkedOut.issue.title } : null;
+
+  function startBreak() {
+    brk.start();
+    setStuckOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function talk() {
+    if (task) setCopied(await copyTalkPrompt(task.title, task.id, "Linear"));
+  }
+  async function block() {
+    if (await onAction({ action: "block" })) setStuckOpen(false);
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -486,13 +705,18 @@ export function TodayScreen(props: TodayProps) {
 
         {board && (
           <>
+            <BreakCard state={brk.state} onExtend={brk.extend} onClear={brk.clear} />
+
             {board.checkedOut && (
               <CheckedOutCard
                 co={board.checkedOut}
                 now={now}
                 busy={busy}
                 onAction={onAction}
-                onStuck={() => onStuck(board.checkedOut!.issue.id)}
+                onStuck={() => {
+                  setCopied(null);
+                  setStuckOpen(true);
+                }}
                 onSwap={() => setSwapFrom(board.checkedOut!.issue.id)}
               />
             )}
@@ -528,12 +752,45 @@ export function TodayScreen(props: TodayProps) {
             </Link>
 
             <CaptureBox busy={busy} onAction={onAction} focus={props.focusCapture} onFocused={props.onCaptureFocused} />
-            <BreakShelf busy={busy} onLoadPart={onLoadPart} onAction={onAction} />
+
+            <section aria-label="Stuck" className="flex flex-col gap-2">
+              <h2 className="px-1 text-sm text-[#6c6290]">Stuck?</h2>
+              <StuckOptions
+                task={task}
+                busy={busy}
+                copied={copied}
+                onBreak={startBreak}
+                onTalk={talk}
+                onBlock={block}
+                shelf={<BreakShelf busy={busy} onLoadPart={onLoadPart} onAction={onAction} />}
+              />
+            </section>
 
             {board.followUps.length > 0 && <FollowUps issues={board.followUps} busy={busy} onAction={onAction} />}
           </>
         )}
       </Sheet>
+
+      {stuckOpen && (
+        <SheetFrame
+          label="Stuck options"
+          title={
+            <>
+              What would <em>help</em>?
+            </>
+          }
+          onClose={() => setStuckOpen(false)}
+        >
+          <div className="flex flex-col gap-2">
+            <StuckOptions task={task} busy={busy} copied={copied} onBreak={startBreak} onTalk={talk} onBlock={block} />
+            {task && (
+              <Chip tone="quiet" disabled={busy} onClick={() => onStuck(task.id)} className="mx-auto">
+                Start a focus timer instead
+              </Chip>
+            )}
+          </div>
+        </SheetFrame>
+      )}
 
       {swapFrom && (
         <SwapSheet fromId={swapFrom} busy={busy} onLoadPart={onLoadPart} onAction={onAction} onClose={() => setSwapFrom(null)} />

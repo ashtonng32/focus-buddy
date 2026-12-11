@@ -44,14 +44,18 @@ export function PreviewClient() {
     case "today":
     case "today-loading":
     case "today-empty":
-    case "today-error": {
+    case "today-error":
+    case "today-stuck":
+    case "today-break": {
       const view =
         s === "today-loading" ? { kind: "loading" as const }
         : s === "today-error" ? { kind: "error" as const, message: "Linear didn't answer. Try again." }
         : { kind: "board" as const, board: s === "today-empty" ? { ...board, checkedOut: null, today: [], followUps: [], count: 0 } : board };
       return (
         <TodayScreen view={view} busy={false} message={null} nowOverride={Date.parse("2026-12-10T16:30:00.000Z")}
-          onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onStuck={noop} />
+          onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onStuck={noop}
+          previewStuckSheet={s === "today-stuck"}
+          previewBreakEnd={s === "today-break" ? Date.parse("2026-12-10T16:30:00.000Z") + 12 * 60_000 + 34_000 : undefined} />
       );
     }
     case "task":

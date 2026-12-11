@@ -57,11 +57,12 @@ const STATE_DEFAULTS = {
   backlog: "a23d3f4e-6d63-461a-ba12-a763f0280778",
   done: "9d1375e3-c02c-444e-a16b-494f7f7b5d58",
 } as const;
-// Blocked 411cac64-fb1a-410f-902d-6dfc18d8e39f and In Review 5c652701-51c1-4680-97cf-9b639dd4979b are never set here.
+// In Review 5c652701-51c1-4680-97cf-9b639dd4979b is never set here. Blocked is set only by `block` (0014).
 const STATE = {
   inProgress: () => process.env.LINEAR_IN_PROGRESS_STATE_ID || STATE_DEFAULTS.inProgress,
   ready: () => process.env.LINEAR_READY_STATE_ID || STATE_DEFAULTS.ready,
   backlog: () => process.env.LINEAR_BACKLOG_STATE_ID || STATE_DEFAULTS.backlog,
+  blocked: () => process.env.LINEAR_BLOCKED_STATE_ID || "411cac64-fb1a-410f-902d-6dfc18d8e39f",
 };
 
 const req = <T>(query: string, variables: Record<string, unknown> = {}) => linearRequest(query, variables) as Promise<T>;
@@ -326,9 +327,9 @@ async function currentCheckout(): Promise<CheckedOut | null> {
   return co && checkedOutUuid ? { uuid: checkedOutUuid, id: co.issue.id, commentId: co.commentId, startedAt: new Date(co.startedAt) } : null;
 }
 
-async function checkinOf(co: CheckedOut, mode: "ready" | "done") {
+async function checkinOf(co: CheckedOut, mode: "ready" | "done" | "blocked") {
   if (mode === "done") await markDone(co.uuid);
-  else await setState(co.uuid, STATE.ready());
+  else await setState(co.uuid, mode === "blocked" ? STATE.blocked() : STATE.ready());
   await updateComment(co.commentId, checkinComment(co.startedAt, new Date()));
   if (mode === "done") await sweepStale();
 }
@@ -425,3 +426,22 @@ export const takeBreak = (id: string) =>
     await checkoutOf(r);
   });
 
+
+/**
+ * Moved it forward (0014): a road block. No id: checks in the checked-out issue as Blocked (comment edited like any
+ * check-in). With an id: that issue, which must be on Today. It keeps its Today label, so it becomes a follow-up.
+ */
+export const block = (id?: string) =>
+  write(async () => {
+    const co = await currentCheckout();
+    if (!id || co?.id === id) {
+      if (!co) throw new BoardError("Nothing is checked out.", 409);
+      await checkinOf(co, "blocked");
+      return "Moved forward. It's in Follow-ups.";
+    }
+    const r = await resolve(id);
+    if (closed(r)) throw new BoardError("That one is already finished.");
+    if (!r.onToday) throw new BoardError("Only a Today issue can be moved to Follow-ups.");
+    await setState(r.uuid, STATE.blocked());
+    return "Moved forward. It's in Follow-ups.";
+  });

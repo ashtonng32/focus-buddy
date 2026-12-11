@@ -3,7 +3,7 @@ import { authedSession, unauthorized } from "@/lib/server/api";
 import { tasksAppName } from "@/lib/server/tasks";
 import { parseIdentifier } from "@/lib/server/tasks/checkout";
 import {
-  BoardError, capture, checkin, checkout, done, getBoard, getBreakShelf, getSwapCandidates, hide, pull, swap, takeBreak,
+  BoardError, block, capture, checkin, checkout, done, getBoard, getBreakShelf, getSwapCandidates, hide, pull, swap, takeBreak,
 } from "@/lib/server/board/linear";
 
 // The Today board for the phone page. GET: the board, or ?part=swap|break for the lazy lists. POST: one action.
@@ -28,8 +28,8 @@ export async function GET(req: Request) {
   }
 }
 
-type Action = "checkout" | "checkin" | "done" | "hide" | "swap" | "pull" | "capture" | "break";
-const ACTIONS: Action[] = ["checkout", "checkin", "done", "hide", "swap", "pull", "capture", "break"];
+type Action = "checkout" | "checkin" | "done" | "hide" | "swap" | "pull" | "capture" | "break" | "block";
+const ACTIONS: Action[] = ["checkout", "checkin", "done", "hide", "swap", "pull", "capture", "break", "block"];
 const MAX_BODY = 2000;
 const MAX_TITLE = 200;
 
@@ -66,6 +66,9 @@ async function run(body: Record<string, unknown>): Promise<string | void> {
       if (title.length > MAX_TITLE) throw bad(`Keep it under ${MAX_TITLE} characters.`);
       return capture(title);
     }
+    case "block":
+      // No id: the checked-out issue. With an id: a Today row.
+      return block(body.id === undefined || body.id === null ? undefined : ident(body, "id"));
     case "break":
       return takeBreak(ident(body, "id"));
   }
