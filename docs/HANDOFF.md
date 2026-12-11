@@ -9,6 +9,13 @@
 - Both boards follow the same rules (0003, 0006, 0008, 0011); the rules live twice on purpose (0010, IMPROVEMENTS I5).
 - Phone page reads were checked against live Linear; its writes and the Mac app's desktop features have not been tried yet.
 
+## Stopped here (2026-12-10, 5-hour usage limit at 99%)
+
+Stuck options (Ashton's request: full titles, Stuck stays in-app, I need a break 15-min timer, Talk it through, Moved it forward = Blocked) are built but not reviewed, published or merged:
+- Mac board: branch `board/stuck-panel` (3e309d1), decision 0013. Next: review, republish artifact 7ba149b2-86c1-4fde-963f-c0010dec73bf, PR.
+- Phone: branch `phone/stuck-options` (c274bb0), new POST action `block`, decision 0014. Next: Opus review + security check of `block`, PR.
+- Then: DEV-PLAN Phase 1f/2e items; drop the IMPROVEMENTS row saying the phone lacks these options; resolve DEV-PLAN conflicts between the two branches.
+
 ## Next step
 
 Ashton:
