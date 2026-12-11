@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today board</title>
+<meta name="claude:search" content="A plain list of today's open Linear issues for one team, showing title, identifier, status and project. It reads the viewer's Linear connector and refreshes itself. It can be installed as a small desktop app. Also called a to-do board, daily task list or Linear today view.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar"]}</script>
+<style>
+  body { font: 15px/1.4 -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; color: #222; background: #fff; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  ul { list-style: none; padding: 0; margin: 12px 0; }
+  li { padding: 8px 0; border-bottom: 1px solid #eee; }
+  .id { color: #666; font-size: 12px; margin-right: 6px; }
+  .meta { color: #666; font-size: 12px; }
+  #status, #install { margin: 8px 0; color: #555; }
+  button { font: inherit; padding: 4px 10px; }
+  pre { background: #f6f6f6; padding: 8px; overflow: auto; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>Today board (spike)</h1>
+<div id="install"></div>
+<div id="status">Loading...</div>
+<ul id="list"></ul>
+<details><summary>Diagnostics</summary><pre id="diag"></pre></details>
+<script type="module">
+const CONFIG = {
+  MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform"],
+  CAP: 5,
+  TEAM: "ASH",
+  LABEL: "Today",
+  OPEN_STATUSES: ["Backlog", "Ready", "In Progress"],
+};
+const $ = (id) => document.getElementById(id);
+const diag = (line) => { $("diag").textContent += line + "\n"; };
+const setStatus = (t) => { $("status").textContent = t; };
+
+function render(issues) {
+  const ul = $("list");
+  ul.replaceChildren();
+  for (const it of issues) {
+    const li = document.createElement("li");
+    const id = document.createElement("span"); id.className = "id"; id.textContent = it.id;
+    const title = document.createElement("span"); title.textContent = it.title;
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = `${it.status ?? "?"} · ${it.project ?? "no project"}`;
+    li.append(id, title, meta);
+    ul.appendChild(li);
+  }
+}
+
+function errText(e) { return `${e?.code ?? "error"}: ${e?.message ?? e}`; }
+
+async function startLinear() {
+  let mcp = null;
+  try { mcp = await claude.use("mcp"); } catch (e) { diag("use(mcp) threw " + errText(e)); }
+  if (!mcp) { setStatus("The Linear connector is not available in this view."); return; }
+  for (const t of ["list_issues", "list_comments", "list_cycles"]) {
+    mcp.describeTool("Linear", t)
+      .then((d) => diag(`describeTool ${t}: ${JSON.stringify(d.inputSchema)}`))
+      .catch((e) => diag(`describeTool ${t} failed: ${errText(e)}`));
+  }
+  mcp.watchTool("Linear", "list_issues",
+    { team: CONFIG.TEAM, label: CONFIG.LABEL, assignee: "me", limit: 100 },
+    (ev) => {
+      if (ev.type === "error") {
+        const c = ev.error?.code;
+        if (c === "needs_reauth") setStatus("Reconnect Linear in claude.ai Settings > Connectors.");
+        else if (c === "server_not_connected") setStatus("Linear isn't connected: check claude.ai Settings > Connectors.");
+        else if (c === "approval_required") setStatus("Linear needs your approval for this page.");
+        else setStatus("Could not load Linear: " + errText(ev.error));
+        diag("watch error " + JSON.stringify(ev.error));
+        return;
+      }
+      const p = ev.result.payload;
+      diag("payload keys: " + (p && typeof p === "object" ? Object.keys(p).join(",") : typeof p));
+      const all = (p && p.issues) || [];
+      if (all[0]) diag("first issue keys: " + Object.keys(all[0]).join(","));
+      const open = all.filter((i) => CONFIG.OPEN_STATUSES.includes(i.status));
+      render(open);
+      const when = ev.result.cache ? new Date(ev.result.cache.storedAt).toLocaleTimeString() : "just now";
+      setStatus(`${open.length} open Today issues (${all.length} labelled, ${p && p.hasNextPage ? "more pages" : "all loaded"}). Updated ${when}.`);
+    },
+    { refetchInterval: 60000 });
+}
+
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#2f6fed"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#fff"; g.font = "bold 140px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("T", 128, 136);
+  return c.toDataURL("image/png");
+}
+
+async function startDesktop() {
+  let desktop = null;
+  try { desktop = await claude.use("desktop"); } catch (e) { diag("use(desktop) threw " + errText(e)); }
+  const box = $("install");
+  if (!desktop) { diag("desktop: null"); return; }
+  if (desktop.window) {
+    diag("desktop: full app API present");
+    desktop.app?.dock?.setIcon(drawIcon()).catch((e) => diag("setIcon " + errText(e)));
+    return;
+  }
+  const offer = (state) => {
+    if (state === "opened" || state === "cancelled") return;
+    const canOpen = state === "installed" && desktop.install.open;
+    if (canOpen || state === "available") {
+      const b = document.createElement("button");
+      b.textContent = canOpen ? "Open app" : "Install as app";
+      b.onclick = () => desktop.install[canOpen ? "open" : "request"]().then(offer, (e) => diag("install " + errText(e)));
+      box.replaceChildren(b);
+    } else {
+      box.replaceChildren();
+    }
+  };
+  const s = await desktop.install.state();
+  diag("install.state: " + s);
+  offer(s);
+}
+
+startDesktop().catch((e) => diag("desktop failed " + errText(e)));
+startLinear().catch((e) => { setStatus("Failed: " + errText(e)); });
+</script>
+</body>
+</html>
