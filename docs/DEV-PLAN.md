@@ -98,18 +98,18 @@ Same rules as the Mac board: "Linear rules" above and decisions [0003](decisions
 
 **2b. Today screen** (estimate 3)
 
-- [ ] `/today` route behind sign-in, built from the existing screen pieces in `components/screens.tsx` so it looks like the rest of the app (sky header, pastel cards, violet buttons)
-- [ ] Checked-out card on top: Check in, Done, Stuck?, Swap. **Stuck?** goes straight to the mood picker in the app with that task chosen (no link needed)
-- [ ] Today list with "n of 5", Done tick, I'm working on it, Swap picker, Pull one more when all are Done
-- [ ] Follow-ups (Blocked, In Review) with Hide
-- [ ] Empty, loading and Linear-down states; refresh on focus and after every action
+- [x] `/today` route behind sign-in, built from the existing screen pieces in `components/screens.tsx` so it looks like the rest of the app (sky header, pastel cards, violet buttons)
+- [x] Checked-out card on top: Check in, Done, Stuck?, Swap. **Stuck?** goes straight to the mood picker in the app with that task chosen (no link needed)
+- [x] Today list with "n of 5", Done tick, I'm working on it, Swap picker, Pull one more when all are Done
+- [x] Follow-ups (Blocked, In Review) with Hide
+- [x] Empty, loading and Linear-down states; refresh on focus and after every action
 
 **2c. Capture, Break shelf, getting there** (estimate 2)
 
-- [ ] Quick capture box on Today (Backlog issue, no project or label)
-- [ ] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
-- [ ] A way between Today and the mood picker in both directions (see open questions)
-- [ ] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
+- [x] Quick capture box on Today (Backlog issue, no project or label)
+- [x] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
+- [x] A way between Today and the mood picker in both directions (see open questions)
+- [x] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
 
 **2d. Check and ship**
 

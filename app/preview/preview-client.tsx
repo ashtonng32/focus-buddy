@@ -13,15 +13,47 @@ import {
   TaskPreviewScreen,
   WaitingScreen,
 } from "@/components/screens";
+import { TodayScreen } from "@/components/today-screen";
+import type { Board } from "@/lib/server/board/linear";
 import { claudeLink, stuckPrompt } from "@/lib/claude-link";
 
 const noop = () => {};
+
+const issue = (id: string, title: string, tag: string, o: Partial<Board["today"][number]> = {}) => ({
+  id, title, status: "Ready", statusType: "unstarted", project: tag, tag, done: false, completedAt: null, ...o,
+});
+const board: Board = {
+  checkedOut: { issue: issue("ASH-101", "Finish the RPAS exemption summary", "SRI", { status: "In Progress", statusType: "started" }), commentId: "c1", startedAt: "2026-12-10T16:05:00.000Z", onToday: true },
+  today: [
+    issue("ASH-102", "Draft the Nimbus onboarding email", "Nimbus"),
+    issue("ASH-103", "Fix the cart banner on mobile", "Blue Gold"),
+    issue("ASH-104", "Book the dentist", "Personal", { done: true, status: "Done", statusType: "completed", completedAt: "2026-12-10T15:00:00.000Z" }),
+  ],
+  followUps: [issue("ASH-105", "Waiting on the logo files", "Blue Gold", { status: "Blocked" })],
+  count: 4, cap: 5, canPull: false, cutoff: "2026-12-10T03:30:00.000Z",
+};
+const noopAsync = async () => true;
+const loadPart = async (part: "swap" | "break") =>
+  part === "swap" ? [issue("ASH-110", "Review the board copy", "SRI")] : [issue("ASH-120", "Tidy the garage shelf", "Personal")];
 
 const task = { id: "1", title: "Getting Shipping Wrapped Up", firstStep: "Print the labels." };
 
 export function PreviewClient() {
   const s = useSearchParams().get("s") ?? "start";
   switch (s) {
+    case "today":
+    case "today-loading":
+    case "today-empty":
+    case "today-error": {
+      const view =
+        s === "today-loading" ? { kind: "loading" as const }
+        : s === "today-error" ? { kind: "error" as const, message: "Linear didn't answer. Try again." }
+        : { kind: "board" as const, board: s === "today-empty" ? { ...board, checkedOut: null, today: [], followUps: [], count: 0 } : board };
+      return (
+        <TodayScreen view={view} busy={false} message={null} nowOverride={Date.parse("2026-12-10T16:30:00.000Z")}
+          onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onStuck={noop} />
+      );
+    }
     case "task":
       return <TaskPreviewScreen task={task} mode="steady" kind="focus" minutes={50} canSwap busy={false} onStart={noop} onSwap={noop} onBack={noop} />;
     case "switch":

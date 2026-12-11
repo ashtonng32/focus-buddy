@@ -37,3 +37,12 @@ export const MODES: Record<
     sky: "linear-gradient(180deg,#2a1148 0%,#9b3a6e 55%,#f08a5d 100%)",
   },
 };
+
+/** Card tint per project tag: SRI violet, Nimbus sage, Blue Gold sunset; anything else is neutral (null). */
+export function projectTone(tag: string): Mode | null {
+  const t = tag.toLowerCase();
+  if (t.startsWith("sri")) return "steady";
+  if (t.startsWith("nimbus")) return "low";
+  if (t.startsWith("blue gold")) return "flow";
+  return null;
+}

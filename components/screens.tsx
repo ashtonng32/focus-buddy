@@ -79,13 +79,21 @@ export function StartScreen({
         <div className={`relative z-10 mx-auto w-full max-w-md px-6 pb-44 ${padTop}`}>
           <div className="flex items-center justify-between">
             <span className="font-display text-2xl">Focus Buddy</span>
-            <Link
-              href="/settings"
-              aria-label="Settings"
-              className="flex size-11 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30"
-            >
-              <Settings className="size-5" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/today"
+                className="flex h-11 items-center rounded-full bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/30"
+              >
+                Today
+              </Link>
+              <Link
+                href="/settings"
+                aria-label="Settings"
+                className="flex size-11 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30"
+              >
+                <Settings className="size-5" />
+              </Link>
+            </div>
           </div>
           <h1 className="font-display mt-8 text-[2.5rem] leading-[1.08]">
             How are you <em>feeling</em>?
