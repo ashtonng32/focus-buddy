@@ -65,6 +65,13 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 - [x] **Check in** updates the comment to "Checked out 9:05 – checked in 10:40 (95 min)" and sets Ready or Done
 - [x] Reopening the board finds the checked-out issue from Linear, not from local storage
 
+**1e. Desktop-first layout** ([0010](decisions/0010-artifact-is-the-mac-app.md))
+
+- [ ] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
+- [ ] Compact mode for Float on top (narrow window shows Now plus the Today list)
+- [ ] Keyboard: move through rows, check out, check in, Done, focus capture; hover states and tooltips
+- [ ] Same rules and Linear calls as before; no phone layout work
+
 **1d. Board: capture, Break shelf, install** (estimate 2)
 
 - [x] Quick capture box creates a Backlog issue
@@ -73,9 +80,42 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 - [ ] Install on the Mac; hotkey shows and hides it (Ashton)
 - [ ] The board asks only for: list issues, get issue, save issue, save comment
 
-## Phase 2: Pixel quick capture (moved to Later)
+## Phase 2: Today page in Focus Buddy (phone)
 
-Linear has no Android widget, and capture on the board is enough for now ([0006](decisions/0006-cap-swap-follow-up-capture.md)).
+Why: the board is a Claude artifact, so on the Pixel it only opens inside the Claude app. The phone already has Focus Buddy on its home screen, so the Today list goes there ([decision 0009](decisions/0009-phone-today-page-in-focus-buddy.md)). The Mac keeps the artifact board as its app ([0010](decisions/0010-artifact-is-the-mac-app.md)).
+
+Done when: on the Pixel, from the Focus Buddy home-screen icon, Ashton sees the Today list in under 2 seconds, checks a task out, taps Stuck? to start a timer on it, checks it back in, and finds the same time comment in Linear that the Mac board writes. Quick capture works from a long-press shortcut on the icon.
+
+Same rules as the Mac board: "Linear rules" above and decisions [0003](decisions/0003-checkout-state-in-linear.md), [0006](decisions/0006-cap-swap-follow-up-capture.md), [0008](decisions/0008-done-clears-stale-today-labels.md). Linear only: with `TASKS_PROVIDER=notion` the page says Today needs Linear.
+
+**2a. Server: board rules and API** (estimate 3)
+
+- [ ] `lib/server/board/rules.ts`: pure functions for the rules (what counts toward 5, the 8:30 pm cut-off, follow-ups, Pull one more allowed, the check-out comment text and parser, project tags). Tests with `node --test`
+- [ ] Linear provider: read the Today board in as few calls as possible (Today issues by state, Done since the cut-off, checked-out issue and its open comment, current cycle's Ready issues in main projects, break shelf)
+- [ ] `GET /api/board`: one call returns everything the page shows. Short server cache (10 s), cleared on every write
+- [ ] `POST /api/board` with an `action`: `checkout`, `checkin` (Ready or Done), `done`, `hide`, `swap`, `pull`, `capture`, `break`. Inputs checked; identifiers limited to team ASH; the Linear key never leaves the server; Linear errors come back as calm, short messages
+- [ ] Done also closes open sub-issues (reuse `markDone`) and sweeps stale Today labels (0008)
+
+**2b. Today screen** (estimate 3)
+
+- [ ] `/today` route behind sign-in, built from the existing screen pieces in `components/screens.tsx` so it looks like the rest of the app (sky header, pastel cards, violet buttons)
+- [ ] Checked-out card on top: Check in, Done, Stuck?, Swap. **Stuck?** goes straight to the mood picker in the app with that task chosen (no link needed)
+- [ ] Today list with "n of 5", Done tick, I'm working on it, Swap picker, Pull one more when all are Done
+- [ ] Follow-ups (Blocked, In Review) with Hide
+- [ ] Empty, loading and Linear-down states; refresh on focus and after every action
+
+**2c. Capture, Break shelf, getting there** (estimate 2)
+
+- [ ] Quick capture box on Today (Backlog issue, no project or label)
+- [ ] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
+- [ ] A way between Today and the mood picker in both directions (see open questions)
+- [ ] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
+
+**2d. Check and ship**
+
+- [ ] Opus review and the launch security review on the new routes
+- [ ] Test on the Pixel: list, check out on the phone and see it on the Mac board (and the other way), Stuck? starts the timer, check in writes the comment, capture from the shortcut
+- [ ] The Kindle still starts on the checked-out task
 
 ## Phase 3: Timers use the checked-out task (January, this repo)
 
@@ -106,7 +146,6 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 ## Later (not planned yet)
 
 - PRD-V2 Duet work: rough-day protection, Waiting On follow-ups, weekly "Your week" page, avoidance offers ([PRD-V2.md](PRD-V2.md), [PLAN-V2.md](PLAN-V2.md))
-- Phone quick capture, if the board's capture box isn't enough (Phase 2)
 - Time-per-task report from the check-in comments
 - Energy analytics
 
@@ -114,6 +153,8 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 
 | Date | Change | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-10 | The artifact is the Mac app, laid out for desktop (1e); the website is the phone | Ashton ([0010](decisions/0010-artifact-is-the-mac-app.md)) | Ashton |
+| 2026-12-10 | Phase 2 is back: a Today page in Focus Buddy for the phone | The artifact only opens inside the Claude app on the Pixel ([0009](decisions/0009-phone-today-page-in-focus-buddy.md)) | Ashton |
 | 2026-12-10 | Predictit added; Done clears stale Today labels; Duet keeps Ready stocked (Phase 4) | Ashton's answers ([0008](decisions/0008-done-clears-stale-today-labels.md)) | Ashton |
 | 2026-12-10 | Added swap and the follow-up section; Phase 2 to Later | Ashton's answers ([0006](decisions/0006-cap-swap-follow-up-capture.md)) | Ashton |
 | 2026-12-10 | Today board becomes the next plan; PRD-V2 Duet work paused | List first is the bigger win; Duet work can wait | Ashton |

@@ -10,6 +10,7 @@
 
 ## Next step
 
+Phase 2 (Today page in Focus Buddy for the phone) is planned in DEV-PLAN.md; two questions in open-questions.md come first. 
 Ashton: install the board on the Mac (Install as app, then Float on top and Alt+Shift+T), and check on the Pixel and the Kindle that the checked-out task comes first. Phase 4 (8:30 pm check-in, including keeping Ready stocked from Backlog) waits until Duet work resumes.
 
 ## Do not touch
