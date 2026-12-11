@@ -65,6 +65,13 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 - [x] **Check in** updates the comment to "Checked out 9:05 – checked in 10:40 (95 min)" and sets Ready or Done
 - [x] Reopening the board finds the checked-out issue from Linear, not from local storage
 
+**1e. Desktop-first layout** ([0010](decisions/0010-artifact-is-the-mac-app.md))
+
+- [ ] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
+- [ ] Compact mode for Float on top (narrow window shows Now plus the Today list)
+- [ ] Keyboard: move through rows, check out, check in, Done, focus capture; hover states and tooltips
+- [ ] Same rules and Linear calls as before; no phone layout work
+
 **1d. Board: capture, Break shelf, install** (estimate 2)
 
 - [x] Quick capture box creates a Backlog issue
@@ -75,7 +82,7 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 
 ## Phase 2: Today page in Focus Buddy (phone)
 
-Why: the board is a Claude artifact, so on the Pixel it only opens inside the Claude app. The phone already has Focus Buddy on its home screen, so the Today list goes there ([decision 0009](decisions/0009-phone-today-page-in-focus-buddy.md)). The Mac keeps the artifact board.
+Why: the board is a Claude artifact, so on the Pixel it only opens inside the Claude app. The phone already has Focus Buddy on its home screen, so the Today list goes there ([decision 0009](decisions/0009-phone-today-page-in-focus-buddy.md)). The Mac keeps the artifact board as its app ([0010](decisions/0010-artifact-is-the-mac-app.md)).
 
 Done when: on the Pixel, from the Focus Buddy home-screen icon, Ashton sees the Today list in under 2 seconds, checks a task out, taps Stuck? to start a timer on it, checks it back in, and finds the same time comment in Linear that the Mac board writes. Quick capture works from a long-press shortcut on the icon.
 
@@ -139,7 +146,6 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 ## Later (not planned yet)
 
 - PRD-V2 Duet work: rough-day protection, Waiting On follow-ups, weekly "Your week" page, avoidance offers ([PRD-V2.md](PRD-V2.md), [PLAN-V2.md](PLAN-V2.md))
-- One board instead of two: the Mac could open Focus Buddy's `/today` in a desktop window and retire the artifact (see 0009)
 - Time-per-task report from the check-in comments
 - Energy analytics
 
@@ -147,6 +153,7 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 
 | Date | Change | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-10 | The artifact is the Mac app, laid out for desktop (1e); the website is the phone | Ashton ([0010](decisions/0010-artifact-is-the-mac-app.md)) | Ashton |
 | 2026-12-10 | Phase 2 is back: a Today page in Focus Buddy for the phone | The artifact only opens inside the Claude app on the Pixel ([0009](decisions/0009-phone-today-page-in-focus-buddy.md)) | Ashton |
 | 2026-12-10 | Predictit added; Done clears stale Today labels; Duet keeps Ready stocked (Phase 4) | Ashton's answers ([0008](decisions/0008-done-clears-stale-today-labels.md)) | Ashton |
 | 2026-12-10 | Added swap and the follow-up section; Phase 2 to Later | Ashton's answers ([0006](decisions/0006-cap-swap-follow-up-capture.md)) | Ashton |
