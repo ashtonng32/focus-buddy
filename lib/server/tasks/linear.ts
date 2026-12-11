@@ -126,7 +126,7 @@ export async function findCheckedOut(request: Request): Promise<Task | null> {
   };
   const data = (await request(
     `query CheckedOut($filter: IssueFilter) {
-      issues(filter: $filter, first: 50) { nodes { updatedAt labels { nodes { id } } ${ISSUE_FIELDS} } }
+      issues(filter: $filter, first: 50, orderBy: updatedAt) { nodes { updatedAt labels { nodes { id } } ${ISSUE_FIELDS} } }
     }`,
     { filter },
   )) as { issues: { nodes: IssueNode[] } };

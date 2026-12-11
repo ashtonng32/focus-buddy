@@ -75,7 +75,8 @@ export function FocusBuddy() {
 
   async function openPreview(kind: Preview["kind"], mode: Mode, exclude: string[], fromSessionId?: string) {
     setBusy(true);
-    const task = requestedTask.current;
+    // Only the Start pick uses ?task=; a Switch (or any other preview) drops it so it can't take over.
+    const task = kind === "focus" ? requestedTask.current : null;
     requestedTask.current = null;
     const tasks = await app.today(mode, exclude, task);
     setBusy(false);
