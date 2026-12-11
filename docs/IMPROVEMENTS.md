@@ -1,0 +1,10 @@
+# Focus Buddy: improvements
+
+Updated: 2026-12-10
+
+Known weaknesses and things worth doing better. Add a row whenever a change accepts a weakness. Tick rows when fixed; never delete them.
+
+| Done | ID | What | Why it is like this | Better fix | When | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| [ ] | I1 | Check-out time is parsed from a Linear comment | Keeps Linear the only store ([0003](decisions/0003-checkout-state-in-linear.md)) | A tolerant parser that skips hand-edited comments; or a custom field if Linear adds one | Later | 2026-12-10 plan |
+| [ ] | I2 | Kindle polls `/api/state` every 5 s (about 17k requests a day) | Simple sync with the phone | Longer interval when no timer runs | Later | [KINDLE.md](KINDLE.md) |
