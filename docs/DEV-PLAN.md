@@ -109,6 +109,7 @@ Same rules as the Mac board: "Linear rules" above and decisions [0003](decisions
 - [ ] Quick capture box on Today (Backlog issue, no project or label)
 - [ ] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
 - [ ] A way between Today and the mood picker in both directions (see open questions)
+- [ ] The app opens on Today: manifest `start_url` is `/today` ([0009](decisions/0009-phone-today-page-in-focus-buddy.md))
 - [ ] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
 
 **2d. Check and ship**
