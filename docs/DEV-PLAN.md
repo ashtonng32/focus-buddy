@@ -67,10 +67,10 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 
 **1e. Desktop-first layout** ([0010](decisions/0010-artifact-is-the-mac-app.md))
 
-- [ ] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
-- [ ] Compact mode for Float on top (narrow window shows Now plus the Today list)
-- [ ] Keyboard: move through rows, check out, check in, Done, focus capture; hover states and tooltips
-- [ ] Same rules and Linear calls as before; no phone layout work
+- [x] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
+- [x] Compact mode for Float on top (narrow window shows Now plus the Today list)
+- [x] Keyboard: move through rows, check out, check in, Done, focus capture; hover states and tooltips
+- [x] Same rules and Linear calls as before; no phone layout work
 
 **1d. Board: capture, Break shelf, install** (estimate 2)
 
