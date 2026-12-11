@@ -135,9 +135,10 @@ export function useAppState() {
     ...state,
     refresh,
     /** Today tasks in suggestion order for this mode. */
-    async today(mode: Mode, exclude: string[] = []): Promise<SuggestedTask[]> {
+    async today(mode: Mode, exclude: string[] = [], task?: string | null): Promise<SuggestedTask[]> {
       try {
-        const j = await call(`/api/today?mode=${mode}&exclude=${exclude.join(",")}`, undefined, "GET");
+        const pick = task ? `&task=${encodeURIComponent(task)}` : "";
+        const j = await call(`/api/today?mode=${mode}&exclude=${exclude.join(",")}${pick}`, undefined, "GET");
         return j.tasks;
       } catch {
         return [];

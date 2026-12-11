@@ -31,6 +31,8 @@ export interface TasksProvider {
   getTodayTasks(): Promise<Task[]>;
   /** One task by id, from the Today cache when possible. */
   getTask(id: string): Promise<Task | null>;
+  /** The task checked out on the Today board (In Progress, newest if several), or null. Never cached. */
+  getCheckedOut(): Promise<Task | null>;
   /** Marks the task Done, and every open subtask too. Retries once; false if any write failed. */
   markDone(id: string): Promise<boolean>;
   /** "Moved it forward" but can't finish: Waiting On, off Today, with a dated note. */

@@ -208,6 +208,7 @@ async function markTaskWaiting(id: string, note: string): Promise<boolean> {
 export const notionProvider: TasksProvider = {
   getTodayTasks: fetchToday,
   getTask,
+  getCheckedOut: async () => null, // check-out lives in Linear only
   markDone: markTaskDone,
   markWaiting: markTaskWaiting,
   getBreakIdeas: fetchBreakLists,
