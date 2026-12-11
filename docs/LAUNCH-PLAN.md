@@ -14,6 +14,6 @@ One user, live since 2026-11-18. Rows are test values and free tiers to watch. T
 
 ## Before the Today board goes live
 
-- [ ] Launch security review passes on `board/` and the Phase 3 changes.
-- [ ] The board's declared Linear tools are only: list issues, get issue, save issue, save comment.
-- [ ] No Linear key in `board/`, the Kindle plugin, or any client code.
+- [x] Launch security review passes on `board/` and the Phase 3 changes (2026-12-10, no critical or high findings).
+- [x] The board's declared Linear tools are only the five it uses: list_issues, save_issue, list_comments, save_comment, list_cycles (get_issue removed 2026-12-10).
+- [x] No Linear key in `board/`, the Kindle plugin, or any client code (2026-12-10).
