@@ -4,16 +4,16 @@
 
 ## Where things stand
 
-- Docs PR [#3](https://github.com/ashtonng32/focus-buddy/pull/3) is open (docs only). The Phase 3 PR #4 and the board PR are stacked on it.
-- Phase 1 board: built, reviewed (Opus) and published to the artifact https://claude.ai/artifact/GGT3fpAuVLnvwaywDkB2Qe (private). Never run against live Linear: the built-in browser isn't signed in to claude.ai.
-- Phase 3 (timers use the checked-out task): built, reviewed, tests pass; PR #4. Not deployed.
+- Merged to main: docs (#3), Phase 3 timers use the checked-out task (#4), Phase 1 board (#5). Production deployed.
+- Board artifact: https://claude.ai/artifact/GGT3fpAuVLnvwaywDkB2Qe. Ashton confirmed it reaches Linear.
+- Open questions answered ([0006](decisions/0006-cap-swap-follow-up-capture.md), [0008](decisions/0008-done-clears-stale-today-labels.md)). Predictit is in the config; Done clears stale Today labels.
 
 ## Next step
 
-Ashton: open the board in the Claude desktop app, approve the Linear connection, install it, then test on a throwaway issue: check out, check in, Done, Swap, Pull one more, Quick capture, Break shelf, Float on top and Alt+Shift+T. Answer docs/open-questions.md. Then merge #3, #4 and the board PR, and check on the Pixel and Kindle that a checked-out task comes first.
+Ashton: install the board on the Mac (Install as app, then Float on top and Alt+Shift+T), and check on the Pixel and the Kindle that the checked-out task comes first. Phase 4 (8:30 pm check-in, including keeping Ready stocked from Backlog) waits until Duet work resumes.
 
 ## Do not touch
 
-- PRD-V2 Duet work ([decision 0005](decisions/0005-duet-work-deferred.md)) and Phase 4 (8:30 check-in instructions).
+- PRD-V2 Duet work ([decision 0005](decisions/0005-duet-work-deferred.md)) and Phase 4 until Ashton restarts it.
 - The Kindle screen.
 - Notion code: still the fallback behind `TASKS_PROVIDER`.
