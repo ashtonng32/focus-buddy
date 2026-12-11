@@ -4,149 +4,198 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today board</title>
-<meta name="claude:search" content="A small sticky-note style daily task board for Linear. It lists today's tasks with a daily cap, lets you tick them done, check one out to work on and check it in with a time note, swap or pull in another task, and quickly capture a new one. It can be installed as a small floating desktop app with a hotkey. Also called a to-do board, daily focus list or time tracker.">
+<meta name="claude:search" content="A small sticky-note board for today's Linear tasks, written as if in ballpoint on a yellow note. The task you are working on sits large at the top with how long it has been checked out, with Check in, Done and Stuck buttons; below are up to five tasks for today with tick circles, quieter follow-ups, a quick capture box and a break shelf. It installs as a small floating desktop app with a hotkey. Also called a to-do list, daily focus card or time tracker.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-  :root { color-scheme: light dark; --bg: light-dark(#fff6b8, #2b2a22); --card: light-dark(#fffdf0, #37352b); --ink: light-dark(#2a2618, #f0ecd8); --soft: light-dark(#6d6648, #b5ad8c); --line: light-dark(#e6dca0, #4a473a); --accent: light-dark(#3a5fb0, #8fb0f0); }
-  * { box-sizing: border-box; }
-  body { font: 16px/1.4 -apple-system, system-ui, sans-serif; margin: 0 auto; padding: 14px; max-width: 420px; color: var(--ink); background: var(--bg); min-height: 100vh; }
-  body.busy main { pointer-events: none; opacity: .7; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; -webkit-app-region: drag; app-region: drag; }
-  header button, header a { -webkit-app-region: no-drag; app-region: no-drag; }
-  h1 { font-size: 20px; margin: 0; }
-  h2 { font-size: 13px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
-  button { font: inherit; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-  button.main { background: var(--accent); color: light-dark(#fff, #14203a); border-color: transparent; }
-  button:disabled { opacity: .5; cursor: default; }
-  button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
-  .row.out { border: 2px solid var(--accent); }
-  .top { display: flex; gap: 10px; align-items: flex-start; }
-  .tick { width: 44px; min-width: 44px; padding: 0; border-radius: 50%; position: relative; }
-  .tick.on { background: var(--accent); border-color: transparent; }
-  .tick.on::after { content: ""; position: absolute; left: 16px; top: 9px; width: 8px; height: 16px; border: solid light-dark(#fff, #14203a); border-width: 0 3px 3px 0; transform: rotate(45deg); }
-  .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .done .title { text-decoration: line-through; color: var(--soft); }
-  .meta { color: var(--soft); font-size: 13px; }
-  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); color: var(--accent); text-decoration: none; background: var(--card); }
-  #msg { min-height: 20px; margin: 8px 0; color: var(--soft); font-size: 14px; }
-  form { display: flex; gap: 8px; margin: 12px 0; }
-  input[type=text] { flex: 1; min-width: 0; min-height: 44px; font: inherit; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-  details { margin-top: 14px; }
-  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--soft); }
-  #diag { font-size: 10px; max-height: 120px; overflow: auto; white-space: pre-wrap; color: var(--soft); }
-  .picker { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; }
+/* VOICE everyday, calm: one note on the desk, nothing shouting
+   IDEA a sticky note written in ballpoint: the task you're on at the top, today's list under it
+   PICTURE the Now card itself: big task title, time since check-out, three buttons
+   COLOUR note yellow ground, darker yellow edges, olive-brown ink, ballpoint blue for the pen marks; at night a dim note with pale ink
+   TYPE Atkinson Hyperlegible 700 for the task, 400 for the rest; four sizes 26/18/16/14
+   LAYOUT one column at 380-420px in the floating window; the same at phone width, wider screens keep the note at 440px */
+:root{color-scheme:light dark;--bg:light-dark(#f7e58f,#22201a);--paper:light-dark(#fbefb4,#2d2a20);--edge:light-dark(#e2cc6a,#454033);--ink:light-dark(#2b2716,#f1e9c8);--soft:light-dark(#655b33,#b9ae86);--pen:light-dark(#2340a8,#a9bcff);--onpen:light-dark(#fffbe8,#161c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;background:var(--bg)}
+body{margin:0 auto;max-width:440px;min-height:100%;padding:12px max(16px,env(safe-area-inset-left,0px)) 24px;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow-x:clip}
+body.busy main{opacity:.65;pointer-events:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;app-region:drag;-webkit-app-region:drag}
+header button{app-region:no-drag;-webkit-app-region:no-drag}
+h1{font-size:18px;margin:0;font-weight:700}
+#date{color:var(--soft);font-weight:400}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:700;margin:22px 0 4px}
+h2 small{font-size:14px;font-weight:400;color:var(--soft)}
+button,a.btn{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--pen)}
+button:active{transform:translateY(1px)}
+button.pen{background:var(--pen);border-color:var(--pen);color:var(--onpen);font-weight:700}
+button.quiet{border-color:transparent;color:var(--soft);padding:0 10px}
+button.quiet:hover{color:var(--pen)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2.5px solid var(--pen);outline-offset:2px}
+#msg{font-size:14px;color:var(--soft);min-height:0;margin:4px 0}
+#msg:empty{display:none}
+#now{background:var(--paper);border:1.5px solid var(--edge);border-radius:14px;padding:16px;margin-top:6px}
+#now .lbl{font-size:14px;color:var(--soft);margin:0 0 4px}
+#now .t{font-size:26px;line-height:1.15;font-weight:700;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+#now .since{font-size:16px;color:var(--pen);margin:8px 0 0}
+#now.idle .t{font-size:18px;font-weight:400;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ul{list-style:none;margin:0;padding:0}
+li.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--edge)}
+li.row:last-child{border-bottom:0}
+.tick{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;border:2px solid var(--pen);position:relative;transition:background .2s}
+.tick.on{background:var(--pen)}
+.tick.on::after{content:"";position:absolute;left:15px;top:9px;width:9px;height:17px;border:solid var(--onpen);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.tt{align-self:center;overflow-wrap:anywhere}
+.meta{display:block;font-size:14px;color:var(--soft)}
+.done .tt>span:first-child{text-decoration:line-through;text-decoration-color:var(--pen);color:var(--soft)}
+.row .acts{grid-column:2;margin-top:2px;gap:4px}
+.picker{grid-column:1/-1;background:var(--paper);border-radius:10px;padding:8px;font-size:14px;color:var(--soft)}
+.picker button{width:100%;text-align:left;justify-content:flex-start;margin:4px 0;color:var(--ink);border-color:transparent;height:auto;padding:8px 10px;overflow-wrap:anywhere}
+#fu li.row{grid-template-columns:minmax(0,1fr) auto;color:var(--soft);font-size:15px;padding:4px 0}
+#fu .tt{color:var(--soft)}
+#pull{margin-top:12px}
+form{display:flex;gap:8px;margin-top:22px}
+input[type=text]{flex:1;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1.5px solid var(--edge);background:var(--paper);color:var(--ink)}
+input::placeholder{color:var(--soft)}
+details{margin-top:16px;border-top:1px dashed var(--edge)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft)}
+#shelf summary{color:var(--ink);font-weight:700}
+#diagBox summary{font-size:14px}
+#diag{font-size:13px;max-height:140px;overflow:auto;white-space:pre-wrap;color:var(--soft);margin:0}
+.empty{color:var(--soft);padding:8px 0;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
 </style>
 </head>
 <body>
-<header><h1>Today</h1><span id="tools"></span></header>
-<div id="msg" role="status">Loading...</div>
+<header><h1>Today <span id="date"></span></h1><span id="tools"></span></header>
+<div id="msg" role="status">Loading from Linear...</div>
 <main>
-  <div id="out"></div>
+  <section id="now" class="idle" aria-label="Checked out"><p class="lbl">Now</p><p class="t">Nothing checked out. Pick one below.</p></section>
   <div id="pull"></div>
-  <h2 id="mainH">Today</h2><div id="main"></div>
-  <h2 id="fuH" hidden>Follow-ups</h2><div id="fu"></div>
-  <form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200"><button class="main" type="submit">Add</button></form>
-  <details id="shelf"><summary>I need a break</summary><div id="shelfList"></div></details>
+  <h2>Today <small id="count"></small></h2>
+  <ul id="main"></ul>
+  <h2 id="fuH" hidden>Follow-ups <small>Blocked or in review</small></h2>
+  <ul id="fu"></ul>
+  <form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200" autocomplete="off"><button class="pen" type="submit">Add</button></form>
+  <details id="shelf"><summary>I need a break</summary><ul id="shelfList"></ul></details>
 </main>
-<details><summary>Diagnostics</summary><pre id="diag"></pre></details>
+<details id="diagBox"><summary>Diagnostics</summary><pre id="diag"></pre></details>
 <script type="module">
+{
 const CONFIG = {
   MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform"],
   TAGS: { "Ops Platform": "SRI + Nimbus" },
   CAP: 5, TEAM: "ASH", LABEL: "Today", SERVER: "Linear",
   FOCUS_BUDDY_URL: "https://focus-buddy-lime.vercel.app",
   SHORTCUT: "Alt+Shift+T",
+  DAY_ENDS: [20, 30], // the 8:30 pm check-in: Done issues count from the last one
 };
-const MAIN_STATUSES = ["Backlog", "Ready", "In Progress", "Done"];
 const FOLLOW_STATUSES = ["Blocked", "In Review"];
+const FIELDS = ["id", "title", "status", "statusType", "labels", "project", "completedAt", "updatedAt"];
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $ = (id) => document.getElementById(id);
-const diag = (l) => { $("diag").textContent += l + "\n"; };
-const say = (t) => { $("msg").replaceChildren(document.createTextNode(t)); };
+const diag = (l) => { $("diag").textContent += new Date().toLocaleTimeString() + " " + l + "\n"; };
+let msgFromLoad = true;
+const say = (t, fromLoad = false) => { msgFromLoad = fromLoad; $("msg").replaceChildren(document.createTextNode(t)); };
 const errCode = (e) => e?.code ?? "error";
-const hm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+const hm = (d) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() < 12 ? "am" : "pm"}`;
 const fullStamp = (d) => `${MON[d.getMonth()]} ${d.getDate()} ${hm(d)}`;
 const hasToday = (i) => (i.labels || []).includes(CONFIG.LABEL);
 const isMain = (i) => CONFIG.MAIN_PROJECTS.includes(i.project);
+const isDone = (i) => i.statusType === "completed" || i.status === "Done";
+const isFollow = (i) => FOLLOW_STATUSES.includes(i.status);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function lastDayEnd() { const d = new Date(); d.setHours(CONFIG.DAY_ENDS[0], CONFIG.DAY_ENDS[1], 0, 0); if (d > new Date()) d.setDate(d.getDate() - 1); return d; }
 
-let mcp = null, S = { today: [], co: null }, busy = false;
+let mcp = null, S = { today: [], co: null }, busy = false, loadSeq = 0;
 
 function friendly(e) {
   switch (errCode(e)) {
-    case "approval_required": return "Linear needs your OK first. Press Connect Linear.";
+    case "approval_required": return "Linear wasn't allowed to do that. Try again and choose Allow.";
     case "needs_reauth": return "Reconnect Linear in claude.ai Settings > Connectors.";
-    case "server_not_connected": return "Linear isn't connected. Check claude.ai Settings > Connectors.";
-    case "not_in_manifest": case "blocked_by_policy": return "This page isn't allowed to do that in Linear.";
-    default: return "That didn't go through. Showing what Linear has now.";
+    case "server_not_connected": case "selection_required": return "Linear isn't connected. Check claude.ai Settings > Connectors.";
+    case "not_in_manifest": case "blocked_by_policy": return "This board isn't allowed to do that in Linear.";
+    case "tool_error": return "Linear said no: " + String(e?.message ?? "").slice(0, 140);
+    case "no_cycle": return "No current cycle in Linear.";
+    default: return "That may not have gone through. Showing what Linear has now.";
   }
 }
+const AUTH_CODES = ["approval_required", "needs_reauth", "server_not_connected", "selection_required", "not_in_manifest", "blocked_by_policy"];
 const read = async (tool, input) => (await mcp.callTool(CONFIG.SERVER, tool, input, { cache: false })).payload;
 const write = (tool, input) => mcp.callTool(CONFIG.SERVER, tool, input, { cache: false });
 const issuesOf = (p) => (p && Array.isArray(p.issues) ? p.issues : []);
-const listIssues = async (args) => issuesOf(await read("list_issues", { team: CONFIG.TEAM, assignee: "me", limit: 100, ...args }));
+const listIssues = async (args) => issuesOf(await read("list_issues", { team: CONFIG.TEAM, assignee: "me", limit: 100, fields: FIELDS, ...args }));
 
 // Linear reads
-async function currentCycleId() {
+async function cycleReady() {
   const p = await read("list_cycles", { teamId: CONFIG.TEAM, type: "current" });
   const c = Array.isArray(p) ? p[0] : null;
-  if (!c) throw Object.assign(new Error("no current cycle"), { code: "no_cycle" });
-  return c.id;
+  if (!c?.id) throw Object.assign(new Error("no current cycle"), { code: "no_cycle" });
+  return (await listIssues({ state: "Ready", cycle: c.id })).filter((i) => isMain(i) && !hasToday(i));
 }
-async function cycleReady() {
-  const cycle = await currentCycleId();
-  return (await listIssues({ state: "Ready", cycle })).filter((i) => isMain(i) && !hasToday(i));
+async function openCheckout(issue) {
+  try {
+    const p = await read("list_comments", { issueId: issue.id, limit: 50, orderBy: "createdAt" });
+    const c = (Array.isArray(p?.comments) ? p.comments : [])
+      .filter((c) => c && typeof c.body === "string" && c.body.startsWith("Checked out") && c.id && !isNaN(new Date(c.createdAt)))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    return c && !/checked in/i.test(c.body) ? { issue, commentId: c.id, at: new Date(c.createdAt) } : null;
+  } catch (e) {
+    if (AUTH_CODES.includes(errCode(e))) throw e; // a permission problem must show, not hide the check-out
+    diag("comments skipped " + issue.id + " " + errCode(e)); return null;
+  }
 }
 async function findCheckedOut() {
   const inProg = await listIssues({ state: "In Progress" });
-  for (const issue of inProg.slice(0, 6)) {
-    try {
-      const p = await read("list_comments", { issueId: issue.id, limit: 50, orderBy: "createdAt" });
-      const list = (Array.isArray(p?.comments) ? p.comments : [])
-        .filter((c) => c && typeof c.body === "string" && c.body.startsWith("Checked out") && c.id && c.createdAt)
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      const open = list[0] && !/checked in/i.test(list[0].body) ? list[0] : null;
-      if (open) return { issue, commentId: open.id, at: new Date(open.createdAt) };
-    } catch (e) { diag("comments skipped " + issue.id + " " + errCode(e)); }
-  }
-  return null;
+  const found = (await Promise.all(inProg.slice(0, 10).map(openCheckout))).filter(Boolean);
+  if (found.length > 1) diag("more than one open check-out: " + found.map((f) => f.issue.id).join(", "));
+  return found.sort((a, b) => b.at - a.at)[0] ?? null;
 }
 
 async function load() {
   if (!mcp) return;
+  const seq = ++loadSeq;
   try {
-    const [open, done, co] = await Promise.all([
-      listIssues({ label: CONFIG.LABEL }),
-      listIssues({ label: CONFIG.LABEL, state: "Done" }),
+    const q = (state) => listIssues({ label: CONFIG.LABEL, state });
+    const [lists, done, co] = await Promise.all([
+      Promise.all(["backlog", "unstarted", "started"].map(q)),
+      listIssues({ label: CONFIG.LABEL, completedAt: lastDayEnd().toISOString() }),
       findCheckedOut(),
     ]);
+    if (seq !== loadSeq) return; // a newer load is on its way
     const seen = new Set();
-    S.today = [...open, ...done].filter((i) => !seen.has(i.id) && seen.add(i.id));
+    S.today = [...lists.flat(), ...done.filter(isDone)].filter((i) => i?.id && !seen.has(i.id) && seen.add(i.id));
     S.co = co;
-    $("msg").replaceChildren();
+    if (msgFromLoad) $("msg").replaceChildren();
     render();
   } catch (e) {
+    if (seq !== loadSeq) return;
     diag("load " + errCode(e) + " " + (e?.message ?? ""));
     if (errCode(e) === "approval_required") {
-      const b = el("button", "main", "Connect Linear");
-      b.onclick = () => { b.disabled = true; load(); };
+      const b = el("button", "pen", "Connect Linear");
+      b.type = "button";
+      b.onclick = () => { b.disabled = true; load(); }; // the click's own callTool asks for approval
+      msgFromLoad = true;
       $("msg").replaceChildren(document.createTextNode("Linear needs your OK first. "), b);
-    } else say(friendly(e));
+    } else say(friendly(e), true);
   }
 }
 
 // Actions
 async function act(fn) {
   if (busy) return;
-  busy = true; document.body.classList.add("busy");
+  busy = true; document.body.classList.add("busy"); msgFromLoad = true;
   try { await fn(); } catch (e) { diag("act " + errCode(e) + " " + (e?.message ?? "")); say(friendly(e)); }
   finally { busy = false; document.body.classList.remove("busy"); await load(); }
 }
 const setState = (id, state) => write("save_issue", { id, state });
-const mainCount = () => S.today.filter((i) => MAIN_STATUSES.includes(i.status)).length;
-const allDone = () => { const m = S.today.filter((i) => MAIN_STATUSES.includes(i.status)); return m.length >= 1 && m.every((i) => i.status === "Done"); };
+const counted = () => S.today.filter((i) => !isFollow(i));
+const allDone = () => { const m = counted(); return m.length >= 1 && m.every(isDone); };
 
 async function checkIn(co, state) {
   const now = new Date();
@@ -156,8 +205,8 @@ async function checkIn(co, state) {
   if (S.co && S.co.commentId === co.commentId) S.co = null;
 }
 async function checkOut(issue) {
-  if (S.co && S.co.issue.id !== issue.id) await checkIn(S.co, "Ready");
   if (S.co && S.co.issue.id === issue.id) return;
+  if (S.co) await checkIn(S.co, "Ready");
   await setState(issue.id, "In Progress");
   await write("save_comment", { issueId: issue.id, body: "Checked out " + fullStamp(new Date()) });
 }
@@ -166,15 +215,11 @@ async function tickDone(issue) {
   return setState(issue.id, "Done");
 }
 const hide = (issue) => write("save_issue", { id: issue.id, removeLabels: [CONFIG.LABEL] });
-async function addToday(issue, swap) {
-  if (!swap && mainCount() >= CONFIG.CAP && !allDone()) { say(`Today is full (${CONFIG.CAP}). Finish or swap one first.`); return; }
-  await write("save_issue", { id: issue.id, addLabels: [CONFIG.LABEL] });
-}
 async function pullOne() {
-  if (!allDone()) return;
+  if (!allDone()) return; // exempt from the cap: only offered once every counted issue is Done
   const pick = (await cycleReady())[0];
   if (!pick) { say("No Ready issue left in this cycle's main projects."); return; }
-  await addToday(pick, true);
+  await write("save_issue", { id: pick.id, addLabels: [CONFIG.LABEL] });
   say(`Added ${pick.id}.`);
 }
 async function swapTo(old, next) {
@@ -182,152 +227,178 @@ async function swapTo(old, next) {
   const upd = { id: old.id, removeLabels: [CONFIG.LABEL] };
   if (old.status === "In Progress") upd.state = "Ready";
   await write("save_issue", upd);
-  await addToday(next, true);
+  await write("save_issue", { id: next.id, addLabels: [CONFIG.LABEL] }); // one out, one in: the count never grows
 }
 async function capture(title) {
   await write("save_issue", { team: CONFIG.TEAM, title, assignee: "me", state: "Backlog" });
-  say("Captured.");
+  say("Captured to Backlog.");
 }
 
 // Rendering
 function button(label, fn, cls) { const b = el("button", cls || "", label); b.type = "button"; b.onclick = () => act(() => fn(b)); return b; }
-function row(it, kind) {
-  const isOut = S.co && S.co.issue.id === it.id;
-  const r = el("div", "row" + (isOut ? " out" : "") + (it.status === "Done" ? " done" : ""));
-  const top = el("div", "top");
-  if (kind === "main") {
-    const t = el("button", "tick" + (it.status === "Done" ? " on" : ""));
-    t.type = "button"; t.setAttribute("aria-label", it.status === "Done" ? "Done" : "Mark done");
-    t.disabled = it.status === "Done";
-    t.onclick = () => act(() => tickDone(it));
-    top.append(t);
-  }
-  const info = el("div", "title");
-  info.append(el("div", "", it.title));
-  const tag = CONFIG.TAGS[it.project] ?? it.project ?? "No project";
-  info.append(el("div", "meta", `${it.id} · ${tag}` + (kind === "main" ? "" : ` · ${it.status}`)));
-  top.append(info); r.append(top);
+const tagOf = (it) => CONFIG.TAGS[it.project] ?? it.project ?? "No project";
+function stuckLink(it) {
+  const u = CONFIG.FOCUS_BUDDY_URL + "/?task=" + encodeURIComponent(it.id);
+  if (!u.startsWith("https://")) return null;
+  const a = el("a", "btn", "Stuck?"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
+}
+function sinceText() {
+  if (!S.co) return "";
+  const m = Math.max(0, Math.round((Date.now() - S.co.at) / 60000));
+  const dur = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  return `Checked out ${hm(S.co.at)} · ${dur} so far`;
+}
+function renderNow() {
+  const box = $("now"), co = S.co?.issue;
+  box.className = co ? "" : "idle";
+  if (!co) { box.replaceChildren(el("p", "lbl", "Now"), el("p", "t", "Nothing checked out. Pick one below.")); return; }
   const acts = el("div", "acts");
-  if (kind === "follow") acts.append(button("Hide", () => hide(it)));
-  else if (isOut) {
-    acts.append(button("Check in", () => checkIn(S.co, "Ready")), button("Done", () => checkIn(S.co, "Done"), "main"));
-    const u = CONFIG.FOCUS_BUDDY_URL + "/?task=" + encodeURIComponent(it.id);
-    if (u.startsWith("https://")) { const a = el("a", "btn", "Stuck?"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; acts.append(a); }
-  } else if (kind === "main" && it.status !== "Done") acts.append(button("I'm working on it", () => checkOut(it), "main"));
-  if (kind === "main" && it.status !== "Done") acts.append(button("Swap", () => openPicker(r, it)));
-  if (acts.children.length) r.append(acts);
+  acts.append(button("Check in", () => checkIn(S.co, "Ready")), button("Done", () => checkIn(S.co, "Done"), "pen"));
+  const s = stuckLink(co); if (s) acts.append(s);
+  if (S.today.some((i) => i.id === co.id)) acts.append(swapButton(box, co));
+  box.replaceChildren(el("p", "lbl", `Now · ${co.id} · ${tagOf(co)}`), el("p", "t", co.title), el("p", "since", sinceText()), acts);
+}
+function swapButton(host, it) { const b = el("button", "quiet", "Swap"); b.type = "button"; b.setAttribute("aria-expanded", "false"); b.onclick = () => openPicker(host, it, b); return b; }
+function row(it, kind) {
+  const done = isDone(it);
+  const r = el("li", "row" + (done ? " done" : ""));
+  const info = el("div", "tt");
+  info.append(el("span", "", it.title), el("span", "meta", `${it.id} · ${tagOf(it)}` + (kind === "follow" ? ` · ${it.status}` : "")));
+  if (kind === "follow") { r.append(info, button("Hide", () => hide(it), "quiet")); return r; }
+  const t = el("button", "tick" + (done ? " on" : ""));
+  t.type = "button"; t.setAttribute("aria-label", done ? `${it.title}: done` : `Mark ${it.title} done`);
+  t.disabled = done;
+  t.onclick = () => act(() => tickDone(it));
+  r.append(t, info);
+  if (!done) { const a = el("div", "acts"); a.append(button("I'm working on it", () => checkOut(it)), swapButton(r, it)); r.append(a); }
   return r;
 }
-async function openPicker(r, old) {
-  if (r.querySelector(".picker")) { r.querySelector(".picker").remove(); return; }
-  const box = el("div", "picker", "Looking for Ready issues...");
-  r.append(box);
+async function openPicker(host, old, btn) {
+  const open = host.querySelector(".picker");
+  if (open) { open.remove(); btn.setAttribute("aria-expanded", "false"); return; }
+  btn.setAttribute("aria-expanded", "true");
+  const box = el("div", "picker", "Looking for Ready issues in this cycle...");
+  host.append(box);
   try {
     const opts = await cycleReady();
-    box.replaceChildren();
-    if (!opts.length) box.textContent = "No Ready issues in this cycle's main projects.";
-    for (const o of opts.slice(0, 8)) {
-      const b = button(`${o.id} ${o.title}`, () => swapTo(old, o));
-      b.style.cssText = "display:block;width:100%;text-align:left;margin:4px 0";
-      box.append(b);
-    }
-  } catch (e) { box.textContent = errCode(e) === "no_cycle" ? "No current cycle found." : friendly(e); }
+    box.replaceChildren(document.createTextNode(opts.length ? `Swap ${old.id} for:` : "No Ready issues in this cycle's main projects."));
+    for (const o of opts.slice(0, 8)) box.append(button(`${o.id}  ${o.title}`, () => swapTo(old, o)));
+  } catch (e) { box.textContent = friendly(e); }
 }
 function render() {
-  const co = S.co?.issue;
-  const coIsToday = co && S.today.some((i) => i.id === co.id);
-  const out = $("out"); out.replaceChildren();
-  if (co && !coIsToday) out.append(row(co, "out"));
-  const mainList = S.today.filter((i) => MAIN_STATUSES.includes(i.status))
-    .sort((a, b) => (b.id === co?.id) - (a.id === co?.id));
-  $("main").replaceChildren(...mainList.map((i) => row(i, "main")));
-  $("mainH").textContent = `Today ${mainList.length} of ${CONFIG.CAP}`;
-  if (!mainList.length) $("main").append(el("div", "meta", "Nothing labelled Today yet."));
-  const fu = S.today.filter((i) => FOLLOW_STATUSES.includes(i.status));
+  renderNow();
+  const coId = S.co?.issue.id;
+  const m = counted();
+  const list = m.filter((i) => i.id !== coId).sort((a, b) => isDone(a) - isDone(b));
+  $("main").replaceChildren(...list.map((i) => row(i, "main")));
+  if (!m.length) $("main").append(el("li", "empty", "Nothing labelled Today yet."));
+  const over = m.length - CONFIG.CAP;
+  $("count").textContent = `${m.length} of ${CONFIG.CAP}` + (over > 0 ? ` · ${over} over` : "");
+  const fu = S.today.filter(isFollow);
   $("fuH").hidden = !fu.length;
   $("fu").replaceChildren(...fu.map((i) => row(i, "follow")));
-  const pull = $("pull"); pull.replaceChildren();
-  if (allDone()) pull.append(button("Pull one more", pullOne, "main"));
+  $("pull").replaceChildren(...(allDone() ? [el("p", "empty", "All done. Want one more?"), button("Pull one more", pullOne, "pen")] : []));
 }
 async function loadShelf() {
-  const box = $("shelfList"); box.textContent = "Loading...";
+  const box = $("shelfList"); box.replaceChildren(el("li", "empty", "Loading..."));
   try {
     const items = (await listIssues({ state: "Ready" })).filter((i) => i.project && !isMain(i) && !hasToday(i));
     box.replaceChildren();
-    if (!items.length) box.textContent = "No Ready issues in other projects.";
+    if (!items.length) box.append(el("li", "empty", "No Ready issues in other projects."));
     for (const it of items.slice(0, 15)) {
-      const r = el("div", "row");
-      r.append(el("div", "title", it.title), el("div", "meta", `${it.id} · ${it.project}`));
-      const a = el("div", "acts"); a.append(button("I'm working on it", async () => { await checkOut(it); box.textContent = ""; }, "main")); r.append(a);
-      box.append(r);
+      const r = el("li", "row");
+      const info = el("div", "tt"); info.append(el("span", "", it.title), el("span", "meta", `${it.id} · ${it.project}`));
+      const a = el("div", "acts"); a.append(button("I'm working on it", async () => { await checkOut(it); $("shelf").open = false; }));
+      r.append(el("span"), info, a); box.append(r);
     }
-  } catch (e) { box.textContent = friendly(e); }
+  } catch (e) { box.replaceChildren(el("li", "empty", friendly(e))); }
 }
-$("shelf").addEventListener("toggle", () => { if ($("shelf").open) loadShelf(); });
+$("shelf").addEventListener("toggle", () => { if ($("shelf").open && mcp) loadShelf(); });
 $("cap").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const t = $("capText").value.trim();
-  if (!t) return;
+  if (!t || !mcp) return;
   act(async () => { await capture(t); $("capText").value = ""; });
 });
+{ const d = new Date(); $("date").textContent = `${MON[d.getMonth()]} ${d.getDate()}`; }
 
 // Desktop
 function drawIcon() {
   const c = document.createElement("canvas"); c.width = c.height = 256;
   const g = c.getContext("2d");
-  g.fillStyle = "#f2d94e"; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = "#2a2618"; g.font = "bold 150px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("T", 128, 140);
+  g.fillStyle = "#f7e58f"; g.fillRect(16, 16, 224, 224);
+  g.fillStyle = "#e2cc6a"; g.beginPath(); g.moveTo(240, 180); g.lineTo(240, 240); g.lineTo(180, 240); g.closePath(); g.fill();
+  g.strokeStyle = "#2340a8"; g.lineWidth = 22; g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(72, 132); g.lineTo(112, 172); g.lineTo(188, 88); g.stroke();
   return c.toDataURL("image/png");
 }
-const FLOAT = { frame: false, alwaysOnTop: true, dragHeight: 0, width: 400, height: 680 };
+const FLOAT = { frame: false, alwaysOnTop: true, dragHeight: 0 };
+const isFloating = (o) => o?.frame === false && o?.alwaysOnTop === true;
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-async function registerExtras(d) {
-  const toggle = () => { document.visibilityState === "visible" ? d.window.hide() : d.window.show(); };
-  await d.globalShortcut.register(CONFIG.SHORTCUT, toggle).catch((e) => diag("shortcut " + e.message));
-  await d.tray.set({ title: "Today", menu: [{ label: "Show or hide Today", click: toggle }] }).catch((e) => diag("tray " + e.message));
+const extras = { shortcut: false, tray: false };
+async function registerExtras(d, st) {
+  const toggle = () => { (document.visibilityState === "visible" ? d.window.hide() : d.window.show()).catch(() => {}); };
+  if (!extras.shortcut && st.shortcuts === "granted")
+    extras.shortcut = await d.globalShortcut.register(CONFIG.SHORTCUT, toggle).catch((e) => { diag("shortcut " + e.message); return false; });
+  if (!extras.tray && st["menu-bar"] === "granted")
+    extras.tray = await d.tray.set({ title: "Today", toolTip: "Show or hide the Today board", menu: [{ label: "Show or hide Today", click: toggle }] }).catch((e) => { diag("tray " + e.message); return false; });
 }
 async function startDesktop() {
-  let d = null;
-  try { d = await claude.use("desktop"); } catch (e) { diag("use(desktop) " + errCode(e)); }
+  const d = await window.claude?.use?.("desktop").catch(() => null);
   if (!d) return;
   const tools = $("tools");
   if (!d.window) {
-    const s = await d.install.state().catch(() => "unavailable");
+    const s = await d.install?.state().catch(() => "unavailable");
     const canOpen = s === "installed" && d.install.open;
     if (canOpen || s === "available") {
-      const b = el("button", "", canOpen ? "Open app" : "Install as app");
-      b.onclick = () => d.install[canOpen ? "open" : "request"]().then(() => {}, (e) => diag("install " + errCode(e)));
+      const b = el("button", "quiet", canOpen ? "Open app" : "Install as app"); b.type = "button";
+      b.onclick = () => { b.disabled = true; d.install[canOpen ? "open" : "request"]().catch((e) => diag("install " + errCode(e))).finally(() => { b.disabled = false; }); };
       tools.append(b);
     }
     return;
   }
   d.app?.dock?.setIcon(drawIcon()).catch((e) => diag("icon " + e.message));
   const st = await d.permissions.state().catch(() => ({}));
-  if (st.overlay === "granted" && lsGet("float") === "1") d.window.setOptions(FLOAT).catch((e) => diag("float " + e.message));
-  if (st.shortcuts === "granted" && st["menu-bar"] === "granted") registerExtras(d);
-  const fl = el("button", "", lsGet("float") === "1" ? "Unfloat" : "Float on top");
+  const want = lsGet("float") === "1";
+  if (want && st.overlay === "granted") {
+    // Only call setOptions when the window isn't floating yet: a differing call reloads the page.
+    const cur = await d.window.getOptions().catch(() => null);
+    if (cur && !isFloating(cur.applied)) d.window.setOptions(FLOAT).catch((e) => diag("float " + e.message));
+  }
+  registerExtras(d, st);
+  const fl = el("button", "quiet", want ? "Unfloat" : "Float on top"); fl.type = "button";
   fl.onclick = async () => {
+    if (fl.disabled) return;
+    fl.disabled = true;
     const on = lsGet("float") !== "1";
     try {
-      await d.permissions.request(["overlay", "shortcuts", "menu-bar"]);
+      const got = await d.permissions.request(["overlay", "shortcuts", "menu-bar"]);
+      await registerExtras(d, got);
+      if (on && got.overlay !== "granted") { say("Floating needs the overlay permission."); return; }
       lsSet("float", on ? "1" : "0");
-      await registerExtras(d);
-      await d.window.setOptions(on ? FLOAT : {});
-    } catch (e) { say("Couldn't change the window: " + (e?.message ?? "refused")); }
+      if (on) await d.window.place({ pin: "top_right", width: 400, height: 680 }).catch(() => {});
+      const r = await d.window.setOptions(on ? FLOAT : {});
+      if (r.applied === "next_open") say("Quit and reopen the app to finish.");
+      fl.textContent = on ? "Unfloat" : "Float on top";
+    } catch (e) { lsSet("float", on ? "0" : "1"); say("Couldn't change the window: " + (e?.message ?? "refused")); }
+    finally { fl.disabled = false; }
   };
   tools.append(fl);
 }
 
 async function init() {
   startDesktop().catch((e) => diag("desktop " + e.message));
-  try { mcp = await claude.use("mcp"); } catch (e) { diag("use(mcp) " + errCode(e)); }
-  if (!mcp) { say("The Linear connector isn't available in this view."); return; }
+  mcp = await window.claude?.use?.("mcp").catch((e) => { diag("use(mcp) " + errCode(e)); return null; });
+  if (!mcp) { say("The Linear connector isn't available in this view.", true); return; }
   await load();
-  setInterval(() => { if (!busy && document.visibilityState === "visible") load(); }, 60000);
+  const pickerOpen = () => !!document.querySelector(".picker");
+  setInterval(() => { if (!busy && !pickerOpen() && document.visibilityState === "visible") load(); }, 60000);
+  setInterval(() => { const s = document.querySelector("#now .since"); if (s) s.textContent = sinceText(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !busy && !pickerOpen()) load(); });
 }
-init().catch((e) => say("Failed: " + (e?.message ?? e)));
+init().catch((e) => say("Failed to start: " + (e?.message ?? e)));
+}
 </script>
 </body>
 </html>

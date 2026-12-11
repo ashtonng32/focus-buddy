@@ -29,7 +29,7 @@ All calls are on the `Linear` connector with `cache: false`. Reads: `list_issues
 | Control | Writes |
 | --- | --- |
 | Done tick | `save_issue {id, state: "Done"}` (on the checked-out task it checks in as Done) |
-| I'm working on it | checks in any other checked-out task first; `save_issue {id, state: "In Progress"}`; `save_comment {issueId, body: "Checked out Dec 14 9:05"}` |
+| I'm working on it | checks in any other checked-out task first; `save_issue {id, state: "In Progress"}`; `save_comment {issueId, body: "Checked out Dec 14 9:05 am"}` |
 | Check in / Done | `save_issue {id, state: "Ready" or "Done"}`; `save_comment {id: commentId, body: "Checked out 9:05 - checked in 10:40 (95 min)"}` |
 | Stuck? | plain link to Focus Buddy `/?task=ASH-123`, no write |
 | Hide (follow-ups) | `save_issue {id, removeLabels: ["Today"]}` |
