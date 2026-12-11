@@ -21,7 +21,7 @@ export function pickNewest<T>(candidates: CheckoutCandidate<T>[]): T | null {
 
 /** Main projects (decision 0001); override with LINEAR_MAIN_PROJECTS (comma-separated). */
 export const mainProjects = (env = process.env.LINEAR_MAIN_PROJECTS) =>
-  (env ?? "SRI,Nimbus,Blue Gold,Ops Platform").split(",").map((p) => p.trim().toLowerCase()).filter(Boolean);
+  (env ?? "SRI,Nimbus,Blue Gold,Ops Platform,Predictit").split(",").map((p) => p.trim().toLowerCase()).filter(Boolean);
 
 /**
  * Checked out (decision 0003): In Progress and on Today, or In Progress from the Break shelf

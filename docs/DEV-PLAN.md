@@ -14,9 +14,9 @@ Build order for the Today board. Spec: [PRD-TODAY-BOARD.md](PRD-TODAY-BOARD.md).
 From the spec, summarised. Statuses checked in Linear on 2026-12-10: Backlog, Ready, In Progress, Done all exist in team ASH.
 
 - **Today list:** open issues (Backlog, Ready, In Progress) with the **Today** label, assigned to Ashton.
-- **Main projects:** SRI, Nimbus, Blue Gold, Ops Platform (shown as "SRI + Nimbus"). One config list; Predictit is added there if it lands.
+- **Main projects:** SRI, Nimbus, Blue Gold, Ops Platform (shown as "SRI + Nimbus"). Predictit is in the list too (no issues until it lands). One config list.
 - **Break shelf:** Ready issues in any other project (Focus Buddy, Personal, BOM) without the Today label.
-- **Cap:** 5 Today issues; a 6th is refused. Done issues count until the 8:30 pm check-in. When every counted issue is Done, **Pull one more** adds one Ready issue from the current cycle, from a main project.
+- **Cap:** 5 Today issues; a 6th is refused. Done issues count until the 8:30 pm check-in; each Done also clears the Today label from Done issues older than that ([0008](decisions/0008-done-clears-stale-today-labels.md)). When every counted issue is Done, **Pull one more** adds one Ready issue from the current cycle, from a main project.
 - **Swap:** a Today task that can't be worked on is swapped for a Ready issue from the current cycle; the old one loses the label and goes back to Ready.
 - **Follow-ups:** Today issues in Blocked or In Review show in their own section, don't count toward the 5, and don't stop Pull one more. **Hide** removes the Today label.
 - **Check out:** status to In Progress. One at a time; checking out another checks in the first.
@@ -35,7 +35,7 @@ Done when: Ashton has used a pinned Linear Today view for a week and noted what'
 - [ ] Save a Linear "Today" view (Today label, assigned to me, open) and pin it on the Pixel and the Mac
 - [ ] Use it for one week; note what's missing in [open-questions.md](open-questions.md)
 - [x] Check whether Linear's Android app has a quick-create home-screen widget: it doesn't ([0006](decisions/0006-cap-swap-follow-up-capture.md))
-- [ ] Next week: add Predictit as a main project if it lands
+- [x] Predictit added as a main project in the config (no issues until it lands)
 
 ## Phase 1: Today board on the Mac (before 2026-12-23)
 
@@ -44,7 +44,7 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 **1a. Spike (do first, half a day at most)**
 
 - [ ] Read the artifacts `guide` (pages, design) and `describe_capabilities`; confirm the desktop capability (floating window, tray icon, hotkey) and the Linear connector tools a page can call
-- [ ] Throwaway page that lists Today issues through the connector, installed on the Mac
+- [x] Throwaway page that lists Today issues through the connector (Ashton checked Linear, 2026-12-10)
 - [ ] Open the same artifact link on the Pixel through the Claude app; note whether it reaches Linear
 - [ ] If any of this fails, stop and bring it to Ashton before building more
 
@@ -96,6 +96,7 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 - [ ] Add to the Linear "AI Instructions" document: suggest up to 5 tasks, decide each leftover, add the Today label only after a yes, Friday clears the label
 - [ ] Forgotten check-out: ask the finish time and update the open comment
 - [ ] Sort Quick capture issues (Backlog, no project) into projects
+- [ ] Move enough Backlog issues to Ready in the current cycle's main projects, so Swap and Pull one more have something to pick ([0006](decisions/0006-cap-swap-follow-up-capture.md))
 - [ ] Only what the board needs. The rest of the Duet work waits ([decision 0005](decisions/0005-duet-work-deferred.md))
 
 ## Before anything goes live
@@ -113,5 +114,6 @@ Done when: one Mon–Thu check-in suggests tomorrow's list, adds the Today label
 
 | Date | Change | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-10 | Predictit added; Done clears stale Today labels; Duet keeps Ready stocked (Phase 4) | Ashton's answers ([0008](decisions/0008-done-clears-stale-today-labels.md)) | Ashton |
 | 2026-12-10 | Added swap and the follow-up section; Phase 2 to Later | Ashton's answers ([0006](decisions/0006-cap-swap-follow-up-capture.md)) | Ashton |
 | 2026-12-10 | Today board becomes the next plan; PRD-V2 Duet work paused | List first is the bigger win; Duet work can wait | Ashton |

@@ -114,7 +114,7 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 <script type="module">
 {
 const CONFIG = {
-  MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform"],
+  MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform", "Predictit"], // Predictit: no issues until it lands
   TAGS: { "Ops Platform": "SRI + Nimbus" },
   TINTS: { SRI: "violet", Nimbus: "sage", "Blue Gold": "sunset", "Ops Platform": "plain" }, // card colour per project; others plain
   CAP: 5, TEAM: "ASH", LABEL: "Today", SERVER: "Linear",
@@ -230,6 +230,16 @@ async function checkIn(co, state) {
   await setState(co.issue.id, state);
   await write("save_comment", { id: co.commentId, body: `Checked out ${hm(co.at)} – checked in ${hm(now)} (${mins} min)` });
   if (S.co && S.co.commentId === co.commentId) S.co = null;
+  if (state === "Done") await sweepStale();
+}
+// Done also clears the Today label from issues finished before the last 8:30 pm (decision 0008).
+async function sweepStale() {
+  try {
+    const cut = lastDayEnd();
+    const old = (await listIssues({ label: CONFIG.LABEL, state: "completed" }))
+      .filter((i) => i.completedAt && new Date(i.completedAt) < cut);
+    for (const i of old) await write("save_issue", { id: i.id, removeLabels: [CONFIG.LABEL] });
+  } catch (e) { diag("sweep: " + errCode(e)); }
 }
 async function checkOut(issue) {
   if (S.co && S.co.issue.id === issue.id) return;
@@ -239,7 +249,8 @@ async function checkOut(issue) {
 }
 async function tickDone(issue) {
   if (S.co && S.co.issue.id === issue.id) return checkIn(S.co, "Done");
-  return setState(issue.id, "Done");
+  await setState(issue.id, "Done");
+  await sweepStale();
 }
 const hide = (issue) => write("save_issue", { id: issue.id, removeLabels: [CONFIG.LABEL] });
 async function pullOne() {
