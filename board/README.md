@@ -1,7 +1,7 @@
 # Today board (Phase 1)
 
 Source for the Today board, a Claude artifact installed as a Mac app ([decision 0002](../docs/decisions/0002-board-source-in-repo.md)).
-`index.html` is one self-contained file, no build step. Phase 1b-1d built, not yet published (the live artifact is still the spike).
+`index.html` is one self-contained file, no build step. Phase 1b-1e built; the 1e desktop layout is not published yet.
 
 - Artifact slug: `7ba149b2-86c1-4fde-963f-c0010dec73bf`
 - URL: https://claude.ai/artifact/GGT3fpAuVLnvwaywDkB2Qe (private to the owner; sign-in required)
@@ -38,5 +38,27 @@ All calls are on the `Linear` connector with `cache: false`. Reads: `list_issues
 | Add (quick capture) | `save_issue {team: "ASH", title, assignee: "me", state: "Backlog"}` |
 | I need a break shelf | lists Ready issues in non-main projects without Today; picking one is a check-out (no label change) |
 | Float on top (installed app only) | window `frameless + alwaysOnTop`, global shortcut Alt+Shift+T show/hide, menu bar item "Today" |
+
+## Layout ([0010](../docs/decisions/0010-artifact-is-the-mac-app.md))
+
+- **Wide (window 760px or more):** slim sky band (title, date, "n of 5", `?`, Float/Install). Main column: the Now card, then Today as single-line rows (tick, title, id, project pill); a row's actions show on hover, focus or selection. Side column (320px): Follow-ups, Quick capture, I need a break, Diagnostics. Content up to 1100px, centred.
+- **Compact (under 760px, what Float on top gives):** Now and Today only; small Capture / Follow-ups / Break toggles open one side panel at a time. A row's actions show when it is selected.
+- Float on top resizes the window to 420 x 720 at the top right with `window.place` (no reload); Unfloat puts it back to 1180 x 820, centred. `setOptions` is only ever called with the same `FLOAT` options, or `{}`.
+
+## Keyboard (only when focus isn't in a text field; no Cmd, Ctrl or Alt chords)
+
+| Key | Does |
+| --- | --- |
+| Up/Down or j/k | Move the selected row (Today, then Follow-ups) |
+| Enter | I'm working on it on the selected row |
+| d | Done on the selected row (with nothing selected: the checked-out task) |
+| c | Check in the checked-out task (Ready) |
+| s | Swap the selected row (with nothing selected: the checked-out task) |
+| n or / | Jump to Quick capture |
+| h | Hide the selected follow-up |
+| ? | Shortcut sheet |
+| Esc | Close pickers and the sheet; leave the capture box |
+
+Alt+Shift+T (global) shows or hides the app. Cmd+R reloads safely: everything comes back from Linear.
 
 On load the checked-out task is found in Linear: an In Progress issue whose newest comment starts "Checked out" and has no "checked in". Comments it can't read are skipped. Nothing is kept in local storage except the Float on/off choice.

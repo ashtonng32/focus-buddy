@@ -67,10 +67,10 @@ Done when: Ashton opens the installed board, sees the Today list in under 2 seco
 
 **1e. Desktop-first layout** ([0010](decisions/0010-artifact-is-the-mac-app.md))
 
-- [ ] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
-- [ ] Compact mode for Float on top (narrow window shows Now plus the Today list)
-- [ ] Keyboard: move through rows, check out, check in, Done, focus capture; hover states and tooltips
-- [ ] Same rules and Linear calls as before; no phone layout work
+- [x] Wide window: Now and Today in the main column; Follow-ups, Quick capture and the break shelf beside it
+- [x] Compact mode for Float on top (narrow window shows Now plus the Today list)
+- [x] Keyboard: move through rows, check out, check in, Done, focus capture; hover states and tooltips
+- [x] Same rules and Linear calls as before; no phone layout work
 
 **1d. Board: capture, Break shelf, install** (estimate 2)
 
@@ -108,12 +108,13 @@ Same rules as the Mac board: "Linear rules" above and decisions [0003](decisions
 
 - [x] Quick capture box on Today (Backlog issue, no project or label)
 - [x] "I need a break" shelf (Ready issues in break projects; picking one checks it out without the Today label)
-- [x] A way between Today and the mood picker in both directions (see open questions)
+- [x] A way between Today and the mood picker in both directions
+- [x] The app opens on Today: manifest `start_url` is `/today` ([0009](decisions/0009-phone-today-page-in-focus-buddy.md))
 - [x] Web app manifest shortcuts: long-press the icon for **Today** and **Capture** (`/today?capture=1` focuses the box)
 
 **2d. Check and ship**
 
-- [ ] Opus review and the launch security review on the new routes
+- [x] Opus review and the launch security review on the new routes (2026-12-10)
 - [ ] Test on the Pixel: list, check out on the phone and see it on the Mac board (and the other way), Stuck? starts the timer, check in writes the comment, capture from the shortcut
 - [ ] The Kindle still starts on the checked-out task
 
