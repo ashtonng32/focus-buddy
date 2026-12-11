@@ -1,7 +1,7 @@
 // Linear implementation of TasksProvider, built on the official @linear/sdk. The API key stays server-side.
 // Reads: Today tasks, one task, break ideas. Writes: Done (with sub-issues), Waiting On (comment), Daily Log line.
 import { LinearClient } from "@linear/sdk";
-import { pickNewest } from "./checkout.ts"; // explicit extension so node --test can load this file
+import { isCheckoutCandidate, pickNewest } from "./checkout.ts"; // explicit extension so node --test can load this file
 import type { DailyNumbers, Effort, Task, TasksProvider } from "./types";
 
 const NUDGE = "Just open it. That's the whole first step.";
@@ -30,6 +30,7 @@ type IssueNode = {
   project: { name: string } | null;
   children: { nodes: { id: string; completedAt: string | null; canceledAt: string | null }[] };
   updatedAt?: string;
+  labels?: { nodes: { id: string }[] };
 };
 
 const ISSUE_FIELDS = `
@@ -125,12 +126,20 @@ export async function findCheckedOut(request: Request): Promise<Task | null> {
   };
   const data = (await request(
     `query CheckedOut($filter: IssueFilter) {
-      issues(filter: $filter, first: 50) { nodes { updatedAt ${ISSUE_FIELDS} } }
+      issues(filter: $filter, first: 50) { nodes { updatedAt labels { nodes { id } } ${ISSUE_FIELDS} } }
     }`,
     { filter },
   )) as { issues: { nodes: IssueNode[] } };
   const issue = pickNewest(
-    data.issues.nodes.filter((i) => !isHidden(i)).map((i) => ({ updatedAt: i.updatedAt ?? "", issue: i })),
+    data.issues.nodes
+      .filter((i) => !isHidden(i))
+      .filter((i) =>
+        isCheckoutCandidate(
+          (i.labels?.nodes ?? []).some((l) => l.id === process.env.LINEAR_TODAY_LABEL_ID),
+          i.project?.name ?? null,
+        ),
+      )
+      .map((i) => ({ updatedAt: i.updatedAt ?? "", issue: i })),
   );
   return issue ? parseIssue(issue) : null;
 }

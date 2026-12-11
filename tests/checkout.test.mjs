@@ -5,6 +5,7 @@ import { buildTodayList, isClosedStatus, parseIdentifier, pickNewest } from "../
 import { findCheckedOut } from "../lib/server/tasks/linear.ts";
 
 process.env.LINEAR_TEAM_ID = "team-1";
+process.env.LINEAR_TODAY_LABEL_ID = "today";
 
 const task = (id, extra = {}) => ({
   id,
@@ -58,6 +59,13 @@ test("getCheckedOut: hidden projects are skipped; none gives null", async () => 
   const { request } = fakeLinear([node("ai", "2026-12-10T12:00:00Z", "AI Agents")]);
   assert.equal(await findCheckedOut(request), null);
   assert.equal(await findCheckedOut(fakeLinear([]).request), null);
+});
+
+test("getCheckedOut: a main-project issue counts only with the Today label", async () => {
+  const off = { ...node("main-off", "2026-12-10T12:00:00Z", "SRI"), labels: { nodes: [] } };
+  const on = { ...node("main-on", "2026-12-10T09:00:00Z", "Nimbus"), labels: { nodes: [{ id: "today" }] } };
+  assert.equal((await findCheckedOut(fakeLinear([off, on]).request)).id, "main-on");
+  assert.equal(await findCheckedOut(fakeLinear([off]).request), null);
 });
 
 test("pickNewest ignores unreadable dates", () => {

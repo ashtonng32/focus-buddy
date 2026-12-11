@@ -19,6 +19,19 @@ export function pickNewest<T>(candidates: CheckoutCandidate<T>[]): T | null {
   return best ? best.issue : null;
 }
 
+/** Main projects (decision 0001); override with LINEAR_MAIN_PROJECTS (comma-separated). */
+export const mainProjects = (env = process.env.LINEAR_MAIN_PROJECTS) =>
+  (env ?? "SRI,Nimbus,Blue Gold,Ops Platform").split(",").map((p) => p.trim().toLowerCase()).filter(Boolean);
+
+/**
+ * Checked out (decision 0003): In Progress and on Today, or In Progress from the Break shelf
+ * (a project that isn't main work). A main-project issue In Progress without the Today label is
+ * not checked out from the board.
+ */
+export function isCheckoutCandidate(hasToday: boolean, project: string | null, main = mainProjects()): boolean {
+  return hasToday || !main.includes((project ?? "").trim().toLowerCase());
+}
+
 /** A Linear identifier such as ASH-123. Anything else is ignored. */
 export function parseIdentifier(raw: string | null | undefined): string | null {
   const m = (raw ?? "").trim().match(/^([A-Za-z][A-Za-z0-9]{0,9})-(\d{1,9})$/);
