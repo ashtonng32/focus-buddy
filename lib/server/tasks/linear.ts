@@ -1,6 +1,7 @@
 // Linear implementation of TasksProvider, built on the official @linear/sdk. The API key stays server-side.
 // Reads: Today tasks, one task, break ideas. Writes: Done (with sub-issues), Waiting On (comment), Daily Log line.
 import { LinearClient } from "@linear/sdk";
+import { pickNewest } from "./checkout.ts"; // explicit extension so node --test can load this file
 import type { DailyNumbers, Effort, Task, TasksProvider } from "./types";
 
 const NUDGE = "Just open it. That's the whole first step.";
@@ -28,6 +29,7 @@ type IssueNode = {
   parent: { id: string } | null;
   project: { name: string } | null;
   children: { nodes: { id: string; completedAt: string | null; canceledAt: string | null }[] };
+  updatedAt?: string;
 };
 
 const ISSUE_FIELDS = `
@@ -105,6 +107,35 @@ async function fetchToday(): Promise<Task[]> {
   cache = { at: Date.now(), tasks };
   return tasks;
 }
+
+/** Linear's In Progress state in team ASH. LINEAR_IN_PROGRESS_STATE_ID overrides it. */
+const IN_PROGRESS_STATE_ID = "aaa03b78-40c9-468e-a50f-bd0de00be880";
+
+type Request = (query: string, variables: Record<string, unknown>) => Promise<unknown>;
+
+/**
+ * The checked-out issue (decision 0003): In Progress in team ASH, assigned to the API key's owner, Today label or
+ * not (so Break shelf issues count). Newest update wins. Not cached: a fresh check-out must show at once.
+ */
+export async function findCheckedOut(request: Request): Promise<Task | null> {
+  const filter = {
+    team: { id: { eq: need("LINEAR_TEAM_ID") } },
+    state: { id: { eq: process.env.LINEAR_IN_PROGRESS_STATE_ID || IN_PROGRESS_STATE_ID } },
+    assignee: { isMe: { eq: true } },
+  };
+  const data = (await request(
+    `query CheckedOut($filter: IssueFilter) {
+      issues(filter: $filter, first: 50) { nodes { updatedAt ${ISSUE_FIELDS} } }
+    }`,
+    { filter },
+  )) as { issues: { nodes: IssueNode[] } };
+  const issue = pickNewest(
+    data.issues.nodes.filter((i) => !isHidden(i)).map((i) => ({ updatedAt: i.updatedAt ?? "", issue: i })),
+  );
+  return issue ? parseIssue(issue) : null;
+}
+
+const getCheckedOut = () => findCheckedOut((query, variables) => linear().client.request(query, variables));
 
 async function getTask(id: string): Promise<Task | null> {
   const cached = (await fetchToday().catch(() => [])).find((t) => t.id === id);
@@ -293,6 +324,7 @@ async function writeDailyLog(day: string, _label: string, n: DailyNumbers): Prom
 export const linearProvider: TasksProvider = {
   getTodayTasks: fetchToday,
   getTask,
+  getCheckedOut,
   markDone,
   markWaiting,
   getBreakIdeas,

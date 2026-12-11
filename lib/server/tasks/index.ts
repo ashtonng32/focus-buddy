@@ -24,6 +24,7 @@ function resolveProvider(): TasksProvider {
 // Resolved per call so a bad value fails loudly where it is used, not at import time.
 export const getTodayTasks: TasksProvider["getTodayTasks"] = () => resolveProvider().getTodayTasks();
 export const getTask: TasksProvider["getTask"] = (id) => resolveProvider().getTask(id);
+export const getCheckedOut: TasksProvider["getCheckedOut"] = () => resolveProvider().getCheckedOut();
 export const markDone: TasksProvider["markDone"] = (id) => resolveProvider().markDone(id);
 export const markWaiting: TasksProvider["markWaiting"] = (id, note) => resolveProvider().markWaiting(id, note);
 export const getBreakIdeas: TasksProvider["getBreakIdeas"] = () => resolveProvider().getBreakIdeas();

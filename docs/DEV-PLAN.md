@@ -80,12 +80,13 @@ Linear has no Android widget, and capture on the board is enough for now ([0006]
 
 Done when: with an issue checked out on the board, a timer started from Stuck? or the Kindle shows that issue.
 
-- [ ] Linear provider: `getCheckedOut()` returns the Today issue that is In Progress (newest if more than one)
-- [ ] `/api/today` puts the checked-out issue first for every mode; bypass the 60-second cache for it, or clear it on check-out
-- [ ] Focus page accepts `?task=ASH-123` and starts on that issue
+- [x] Linear provider: `getCheckedOut()` returns the Today issue that is In Progress (newest if more than one)
+- [x] `/api/today` puts the checked-out issue first for every mode; bypass the 60-second cache for it, or clear it on check-out
+- [x] Focus page accepts `?task=ASH-123` and starts on that issue
 - [ ] Board **Stuck?** opens `https://focus-buddy-lime.vercel.app/?task=ASH-123`
-- [ ] Kindle: no screen change; it already takes the first task from `/api/today`
-- [ ] Tests for the provider and the route; check on the Pixel and the Kindle
+- [x] Kindle: no screen change; it already takes the first task from `/api/today`
+- [x] Tests for the provider and the route (`npm test`)
+- [ ] Check on the Pixel and the Kindle
 
 ## Phase 4: 8:30 pm check-in sets the board (no code)
 
