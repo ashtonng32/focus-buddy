@@ -4,14 +4,19 @@
 
 ## Where things stand
 
-- Merged to main: docs (#3), Phase 3 timers use the checked-out task (#4), Phase 1 board (#5). Production deployed.
-- Board artifact: https://claude.ai/artifact/GGT3fpAuVLnvwaywDkB2Qe. Ashton confirmed it reaches Linear.
-- Open questions answered ([0006](decisions/0006-cap-swap-follow-up-capture.md), [0008](decisions/0008-done-clears-stale-today-labels.md)). Predictit is in the config; Done clears stale Today labels.
+- Live on main: Phase 1 Mac board (artifact, desktop-first layout, keyboard), Phase 3 (timers start on the checked-out task), Phase 2 phone Today page (`/today`, the app opens there, long-press Today and Capture shortcuts).
+- Mac board: https://claude.ai/artifact/GGT3fpAuVLnvwaywDkB2Qe (Ashton confirmed it reaches Linear).
+- Both boards follow the same rules (0003, 0006, 0008, 0011); the rules live twice on purpose (0010, IMPROVEMENTS I5).
+- Phone page reads were checked against live Linear; its writes and the Mac app's desktop features have not been tried yet.
 
 ## Next step
 
-Phase 2 (Today page in Focus Buddy for the phone) is planned in DEV-PLAN.md; two questions in open-questions.md come first. 
-Ashton: install the board on the Mac (Install as app, then Float on top and Alt+Shift+T), and check on the Pixel and the Kindle that the checked-out task comes first. Phase 4 (8:30 pm check-in, including keeping Ready stocked from Backlog) waits until Duet work resumes.
+Ashton:
+1. On the Pixel, refresh or reinstall Focus Buddy so it opens on Today; try check out, check in, Done, Swap, Hide and capture (also the long-press Capture shortcut) on a throwaway issue.
+2. Check out on the phone and see it on the Mac board, and the other way round; start a timer on the Kindle and see the checked-out task.
+3. Install the Mac board; try Float on top, the window sizing, the menu-bar item and Alt+Shift+T.
+
+Then: Phase 4 (8:30 pm check-in sets the board and keeps Ready stocked) when Duet work restarts. Before any wider launch: IMPROVEMENTS I8 (security headers).
 
 ## Do not touch
 
