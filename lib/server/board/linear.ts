@@ -5,7 +5,7 @@ import { clearTodayCache, isHiddenProject, linearProvider, linearRequest, requir
 import { isCheckoutCandidate, mainProjects } from "@/lib/server/tasks/checkout";
 import {
   CAP, canPull, checkinComment, checkoutComment, isMain, lastDayEnd, openCheckoutComment, pickCheckedOut, projectTag,
-  splitToday, staleDone, isDone, parseTimer, timerEnds, timerFromNow, type Comment, type Timer, type TimerMode,
+  splitToday, staleDone, isDone, type Comment,
 } from "./rules";
 
 /* ---------------- Public shapes ---------------- */
@@ -26,16 +26,8 @@ export type BoardIssue = {
 
 export type Board = {
   /** The issue with an open check-out comment (newest if several), or null. */
-  checkedOut: {
-    issue: BoardIssue;
-    /** Linear's own id, to match the phone's running timer. */
-    uuid: string;
-    commentId: string;
-    startedAt: string;
-    onToday: boolean;
-    /** The timer on the check-out comment, if one was started (from the phone, the Mac board or the Kindle). */
-    timer: { mode: TimerMode | null; minutes: number; endsAt: string } | null;
-  } | null;
+  /** `uuid` is Linear's own id, to match the phone's running timer. */
+  checkedOut: { issue: BoardIssue; uuid: string; commentId: string; startedAt: string; onToday: boolean } | null;
   /** Counted Today issues except the checked-out one: open first, then Done since the last 8:30 pm. */
   today: BoardIssue[];
   /** Today issues in Blocked or In Review. They don't count toward the cap. */
@@ -143,7 +135,7 @@ async function readSnapshot(now = new Date()): Promise<Snapshot> {
     .slice(0, 10)
     .flatMap((n) => {
       const c = openCheckoutComment(n.comments?.nodes ?? []);
-      return c ? [{ node: n, commentId: c.id, startedAt: c.createdAt, timer: parseTimer(c.body) }] : [];
+      return c ? [{ node: n, commentId: c.id, startedAt: c.createdAt }] : [];
     });
   const co = pickCheckedOut(found);
 
@@ -159,9 +151,6 @@ async function readSnapshot(now = new Date()): Promise<Snapshot> {
             commentId: co.commentId,
             startedAt: new Date(co.startedAt).toISOString(),
             onToday: hasToday(co.node),
-            timer: co.timer
-              ? { ...co.timer, endsAt: timerEnds(new Date(co.startedAt), co.timer).toISOString() }
-              : null,
           }
         : null,
       today: sorted,
@@ -331,14 +320,12 @@ function write<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-type CheckedOut = { uuid: string; id: string; commentId: string; startedAt: Date; timer: Timer | null };
+type CheckedOut = { uuid: string; id: string; commentId: string; startedAt: Date };
 
 async function currentCheckout(): Promise<CheckedOut | null> {
   const { board, checkedOutUuid } = await readSnapshot(); // always fresh
   const co = board.checkedOut;
-  return co && checkedOutUuid
-    ? { uuid: checkedOutUuid, id: co.issue.id, commentId: co.commentId, startedAt: new Date(co.startedAt), timer: co.timer }
-    : null;
+  return co && checkedOutUuid ? { uuid: checkedOutUuid, id: co.issue.id, commentId: co.commentId, startedAt: new Date(co.startedAt) } : null;
 }
 
 async function checkinOf(co: CheckedOut, mode: "ready" | "done") {
@@ -348,50 +335,23 @@ async function checkinOf(co: CheckedOut, mode: "ready" | "done") {
   if (mode === "done") await sweepStale();
 }
 
-/** Checks the issue out (checking in any other first). With `timer`, it runs out `timer.minutes` from now. */
-async function checkoutOf(r: Resolved, timer?: Timer) {
+async function checkoutOf(r: Resolved) {
   const co = await currentCheckout();
-  if (co?.id === r.id) {
-    // Already on it: starting a timer only rewrites the comment's length, so the time already spent still counts.
-    if (timer) await updateComment(co.commentId, checkoutComment(co.startedAt, timerFromNow(co.startedAt, new Date(), timer.minutes, timer.mode)));
-    return;
-  }
+  if (co?.id === r.id) return;
   if (co) await checkinOf(co, "ready"); // one at a time
   await setState(r.uuid, STATE.inProgress());
-  await createComment(r.uuid, checkoutComment(new Date(), timer ?? null));
+  await createComment(r.uuid, checkoutComment(new Date()));
 }
 
 /* ---------------- Writes ---------------- */
 
-/**
- * Start on an issue: check it out, with a timer or without. The issue must be on Today, or off the main projects.
- * Returns Linear's id for the issue, so the phone's timer can point at it.
- */
-export const checkout = (id: string, timer?: Timer) =>
+/** I'm working on it: the issue must be on Today, or off the main projects. */
+export const checkout = (id: string) =>
   write(async () => {
     const r = await resolve(id);
     if (closed(r)) throw new BoardError("That one is already finished.");
     if (!isCheckoutCandidate(r.onToday, r.project, main())) throw new BoardError("Put it on Today first.");
-    await checkoutOf(r, timer);
-    return r.uuid;
-  });
-
-/** Keep going: the checked-out task's timer runs out `minutes` from now. With `onlyUuid`, only if that is the task. */
-export const extendTimer = (minutes: number, onlyUuid?: string) =>
-  write(async () => {
-    const co = await currentCheckout();
-    if (!co) throw new BoardError("Nothing is checked out.", 409);
-    if (onlyUuid && co.uuid !== onlyUuid) return;
-    await updateComment(co.commentId, checkoutComment(co.startedAt, timerFromNow(co.startedAt, new Date(), minutes, co.timer?.mode ?? null)));
-  });
-
-/** Checks in the issue only if it is the checked-out one (a timer ending). True when it did. */
-export const checkinIf = (uuid: string, mode: "ready" | "done") =>
-  write(async () => {
-    const co = await currentCheckout();
-    if (co?.uuid !== uuid) return false;
-    await checkinOf(co, mode);
-    return true;
+    await checkoutOf(r);
   });
 
 /** Checks in whatever is checked out: Ready, or Done (sub-issues close too). */
@@ -400,6 +360,15 @@ export const checkin = (mode: "ready" | "done") =>
     const co = await currentCheckout();
     if (!co) throw new BoardError("Nothing is checked out.", 409);
     await checkinOf(co, mode);
+  });
+
+/** Checks in the issue only if it is the checked-out one (Done on a timer). True when it did. */
+export const checkinIf = (uuid: string, mode: "ready" | "done") =>
+  write(async () => {
+    const co = await currentCheckout();
+    if (co?.uuid !== uuid) return false;
+    await checkinOf(co, mode);
+    return true;
   });
 
 export const done = (id: string) =>
@@ -465,6 +434,5 @@ export const takeBreak = (id: string) =>
     if (closed(r)) throw new BoardError("That one is already finished.");
     if (!r.project || isMain(r.project, main())) throw new BoardError("That one isn't on the break shelf.");
     await checkoutOf(r);
-    return r.uuid;
   });
 

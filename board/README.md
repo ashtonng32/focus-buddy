@@ -29,10 +29,9 @@ All calls are on the `Linear` connector with `cache: false`. Reads: `list_issues
 | Control | Writes |
 | --- | --- |
 | Done tick | `save_issue {id, state: "Done"}` (on the checked-out task it checks in as Done) |
-| Start (Low, Motivated, Flow, or no timer) | checks in any other checked-out task first; `save_issue {id, state: "In Progress"}`; `save_comment {issueId, body: "Checked out Dec 14 9:05 am · Steady timer, 50 min"}` (no tail without a timer). On the task already checked out: `save_comment {id: commentId}` with the new length ([0013](../docs/decisions/0013-timer-is-checkout.md)) |
-| Keep going (time's up) | `save_comment {id: commentId}`: the length becomes time so far + `CONFIG.TIMERS.keepGoing` |
-| Stop for now / Done | `save_issue {id, state: "Ready" or "Done"}`; `save_comment {id: commentId, body: "Checked out 9:05 - checked in 10:40 (95 min)"}` |
-| Stuck? | menu, no write: Talk it through (claude.ai link with a prompt), a break (opens the shelf), Swap |
+| I'm working on it | checks in any other checked-out task first; `save_issue {id, state: "In Progress"}`; `save_comment {issueId, body: "Checked out Dec 14 9:05 am"}` |
+| Check in / Done | `save_issue {id, state: "Ready" or "Done"}`; `save_comment {id: commentId, body: "Checked out 9:05 - checked in 10:40 (95 min)"}` |
+| Stuck? | plain link to Focus Buddy `/?task=ASH-123`, no write |
 | Hide (follow-ups) | `save_issue {id, removeLabels: ["Today"]}` |
 | Pull one more | shown when every main Today issue is Done: `save_issue {id, addLabels: ["Today"]}` on the first Ready issue in the current cycle (main project, no Today label). Exempt from the cap of 5 |
 | Swap | picker of Ready cycle issues; checks the old one in if checked out; `save_issue {id: old, removeLabels: ["Today"], state: "Ready" if it was In Progress}`; `save_issue {id: new, addLabels: ["Today"]}` |
@@ -51,10 +50,9 @@ All calls are on the `Linear` connector with `cache: false`. Reads: `list_issues
 | Key | Does |
 | --- | --- |
 | Up/Down or j/k | Move the selected row (Today, then Follow-ups) |
-| Enter | Start on the selected row (pick a timer) |
+| Enter | I'm working on it on the selected row |
 | d | Done on the selected row (with nothing selected: the checked-out task) |
-| c | Stop for now on the checked-out task (Ready) |
-| g | Keep going, when time's up |
+| c | Check in the checked-out task (Ready) |
 | s | Swap the selected row (with nothing selected: the checked-out task) |
 | n or / | Jump to Quick capture |
 | h | Hide the selected follow-up |
@@ -64,7 +62,3 @@ All calls are on the `Linear` connector with `cache: false`. Reads: `list_issues
 Alt+Shift+T (global) shows or hides the app. Cmd+R reloads safely: everything comes back from Linear.
 
 On load the checked-out task is found in Linear: an In Progress issue whose newest comment starts "Checked out" and has no "checked in". Comments it can't read are skipped. Nothing is kept in local storage except the Float on/off choice.
-
-## Timers ([0013](../docs/decisions/0013-timer-is-checkout.md))
-
-Timer lengths are in `CONFIG.TIMERS` (Low 10, Motivated 50, Flow 90, Keep going 30); keep them in step with Focus Buddy's Settings. The Now card counts down from the check-out comment, every second, also while hidden; at time's up it turns into "That's time" and calls `window.show()` once in the installed app.

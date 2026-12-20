@@ -8,8 +8,9 @@ import { Pill, PillLink, TextButton } from "./pill";
 import { fmt } from "./screens";
 import { MODES } from "./theme";
 
-// The top of Today: what you're on right now. One card that changes with the moment (timer, time's up, break,
-// stuck, done) so the list and the timer are one place. Pure: state in, actions out, so the preview can render it.
+// The top of Today: what you're on right now. You check a task out to work on it; when you're stuck or unmotivated,
+// the same card starts a timer on it (decision 0013). One card that changes with the moment (checked out, timer,
+// time's up, break, stuck, done). Pure: state in, actions out, so the preview can render it.
 
 export type NowState =
   /** `quick`: no Today list to start from (Notion, or Linear down), so offer a timer on the next task. */
@@ -33,13 +34,14 @@ export type NowState =
   | { kind: "break"; idea: string; note: string; remainingMs: number; over: boolean }
   | { kind: "checkedOut"; title: string; tag: string; since: string; canSwap: boolean }
   | { kind: "done"; title: string; failed: string | null }
-  | { kind: "stuck"; title: string; canWait: boolean; canSwitch: boolean }
+  /** `canTimer`: stuck on a checked-out task with no timer yet, so a timer is the first offer. */
+  | { kind: "stuck"; title: string; canWait: boolean; canSwitch: boolean; canTimer: boolean }
   | { kind: "talk"; title: string; prompt: string; claudeHref: string; copied: boolean | null }
   | { kind: "back"; title: string; minutes: Record<Mode, number> };
 
 export type NowAction =
   | "done" | "stuck" | "stop" | "keep" | "expand" | "another" | "backFromBreak" | "next" | "break" | "switch" | "talk"
-  | "copy" | "talkBack" | "waiting" | "swap" | "timer" | "else" | "cancelStuck" | "quick"
+  | "copy" | "talkBack" | "waiting" | "swap" | "timer" | "else" | "cancelStuck" | "quick" | "checkin" | "stopTimer"
   | { resume: Mode };
 
 type Props = { state: NowState; busy: boolean; onAction: (a: NowAction) => void };
@@ -110,7 +112,7 @@ export function NowCard({ state: s, busy, onAction: act }: Props) {
             </Pill>
           ) : (
             <p className="font-display mt-1 text-[1.35rem] italic text-[#6c6290]">
-              Nothing on the go. Tap Start on a task to begin.
+              Nothing checked out. Pick one below.
             </p>
           )}
         </section>
@@ -147,7 +149,7 @@ export function NowCard({ state: s, busy, onAction: act }: Props) {
                 <Hourglass className="size-5" /> Moved it forward
               </Pill>
             )}
-            <TextButton tone="dark" onClick={() => act("stop")}>Stop for now</TextButton>
+            <TextButton tone="dark" onClick={() => act("stopTimer")}>Stop the timer</TextButton>
           </SkyCard>
         );
       }
@@ -187,7 +189,7 @@ export function NowCard({ state: s, busy, onAction: act }: Props) {
               I&apos;m stuck
             </Pill>
           </div>
-          <TextButton tone="dark" onClick={() => act("stop")}>Stop for now</TextButton>
+          <TextButton tone="dark" onClick={() => act("stopTimer")}>Stop the timer</TextButton>
         </SkyCard>
       );
     }
@@ -241,7 +243,7 @@ export function NowCard({ state: s, busy, onAction: act }: Props) {
             </Pill>
           </div>
           <div className="flex justify-center gap-2">
-            <TextButton tone="dark" onClick={() => act("stop")}>Stop for now</TextButton>
+            <TextButton tone="dark" onClick={() => act("checkin")}>Check in</TextButton>
             {s.canSwap && <TextButton tone="dark" onClick={() => act("swap")}>Swap</TextButton>}
           </div>
         </SkyCard>
@@ -282,6 +284,9 @@ export function NowCard({ state: s, busy, onAction: act }: Props) {
             <h2 className="font-display mt-1.5 text-[1.85rem] leading-tight">What do you need?</h2>
           </div>
           <div className="flex flex-col gap-2">
+            {s.canTimer && (
+              <Option Icon={Play} tone="bg-[#ece6ff] text-[#4a2fb8]" title="A timer to get going" sub="Pick how you feel. The task stays checked out." disabled={busy} onClick={() => act("timer")} />
+            )}
             <Option Icon={Coffee} tone="bg-[#e3f4eb] text-[#1f6b55]" title="A break" sub="Step away for a few minutes." disabled={busy} onClick={() => act("break")} />
             {s.canSwitch && (
               <Option Icon={Shuffle} tone="bg-[#ece6ff] text-[#4a2fb8]" title="Something else for a bit" sub="This one will be here when you come back." disabled={busy} onClick={() => act("switch")} />
@@ -293,7 +298,7 @@ export function NowCard({ state: s, busy, onAction: act }: Props) {
           </div>
           <div className="flex justify-center gap-2">
             <TextButton onClick={() => act("cancelStuck")}>Back to it</TextButton>
-            <TextButton onClick={() => act("stop")}>Stop for now</TextButton>
+            {!s.canTimer && <TextButton onClick={() => act("stop")}>Stop for now</TextButton>}
           </div>
         </LightCard>
       );

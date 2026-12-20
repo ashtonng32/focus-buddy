@@ -12,14 +12,14 @@ import { useAppState, type Mode } from "@/lib/app-state";
 import type { Board, BoardIssue } from "@/lib/server/board/linear";
 import { formatClock } from "@/lib/server/board/rules";
 
-// Focus Buddy's one screen. The timer (server sessions, /api/state) and the Today board (Linear, /api/board) used to
-// be two apps; here they are one loop: pick a task, pick how you feel, the Now card runs the timer, Done checks it in.
-// Starting a timer checks the task out on the server, so both boards and the Kindle see the same "Now".
+// Focus Buddy's one screen: the Today board (Linear, /api/board) with the timer (server sessions, /api/state) in its
+// Now card. Check a task out to work on it; when you're stuck or unmotivated, start a timer on it from the same card
+// (decision 0013). The two stay separate: a timer never checks anything out or in, except Done, which finishes the task.
 
 const OFFLINE = "Can't connect right now. Check your signal and try again.";
 const NEXT_TASK = { id: "", title: "Your next task", tag: "Up next" };
 
-type StartTarget = { issue: Pick<BoardIssue, "id" | "title" | "tag">; checkedOut: boolean; onToday: boolean };
+type StartTarget = { issue: Pick<BoardIssue, "id" | "title" | "tag"> };
 
 /** Ticks every second while a clock is on screen, else every 30 s. 0 until mounted. */
 function useNow(fast: boolean) {
@@ -64,7 +64,7 @@ export function Home() {
 
   const board = view.kind === "board" ? view.board : null;
   const co = board?.checkedOut ?? null;
-  const now = useNow(Boolean(session || co?.timer));
+  const now = useNow(Boolean(session));
 
   /* ---------------- Board reads and writes ---------------- */
 
@@ -82,7 +82,7 @@ export function Home() {
         if (want) {
           requested.current = null;
           const hit = b.checkedOut?.issue.id === want ? b.checkedOut.issue : b.today.find((i) => i.id === want && !i.done);
-          if (hit) setStartFor({ issue: hit, checkedOut: b.checkedOut?.issue.id === want, onToday: true });
+          if (hit) setStartFor({ issue: hit });
         }
       } else setView((v) => (v.kind === "board" ? v : { kind: "error", message: data.error ?? OFFLINE }));
     } catch {
@@ -197,7 +197,6 @@ export function Home() {
 
   async function begin(b: Parameters<typeof app.start>[0]) {
     const r = await run(() => app.start(b));
-    if (r?.linearFailed) setMessage("Timer's on. Linear didn't save the check-out this time.");
     if (r) {
       setStartFor(null);
       setSwitching(null);
@@ -242,27 +241,11 @@ export function Home() {
       copied,
     };
   } else if (pending?.status === "stuck") {
-    state = { kind: "stuck", title: pending.taskTitle, canWait: Boolean(pending.notionTaskId), canSwitch: Boolean(board) };
+    state = { kind: "stuck", title: pending.taskTitle, canWait: Boolean(pending.notionTaskId), canSwitch: Boolean(board), canTimer: false };
   } else if (stuckLocal && co) {
-    state = { kind: "stuck", title: co.issue.title, canWait: false, canSwitch: true };
+    state = { kind: "stuck", title: co.issue.title, canWait: false, canSwitch: true, canTimer: true };
   } else if (resume) {
     state = { kind: "back", title: resume.taskTitle, minutes: { low: settings.low, steady: settings.steady, flow: settings.flow } };
-  } else if (co?.timer) {
-    // A timer started on the Mac board: same clock, read from the Linear comment.
-    const mode: Mode = co.timer.mode ?? "steady";
-    state = {
-      kind: "timer",
-      mode,
-      taskKind: "focus",
-      title: co.issue.title,
-      tag: co.issue.tag,
-      firstStep: null,
-      remainingMs: Date.parse(co.timer.endsAt) - now,
-      totalMs: co.timer.minutes * 60_000,
-      pitStop: false,
-      canWait: false,
-      canExpand: false,
-    };
   } else if (co) {
     state = { kind: "checkedOut", title: co.issue.title, tag: co.issue.tag, since: sinceText(co.startedAt, now), canSwap: co.onToday };
   } else {
@@ -291,14 +274,16 @@ export function Home() {
         return;
       case "keep":
         if (session) await run(() => app.checkin("keep_going"));
-        else await boardAct({ action: "extend" });
         return;
       case "stop":
+      case "stopTimer":
+        // Ends the timer (or break, or stuck follow-up). The task stays checked out.
         setStuckLocal(false);
         setCelebrate(null);
-        // The server's Stop checks the timer's task back in. With no phone timer, check in from the board.
         if (session || pending || resume) await run(() => app.stop());
-        else if (co) await boardAct({ action: "checkin", mode: "ready" });
+        return;
+      case "checkin":
+        if (co) await boardAct({ action: "checkin", mode: "ready" });
         return;
       case "expand":
         if (session) setExpandedId(session.id);
@@ -340,10 +325,11 @@ export function Home() {
         if (co) setSwapFrom(co.issue.id);
         return;
       case "timer":
-        if (co) setStartFor({ issue: co.issue, checkedOut: true, onToday: co.onToday });
+        setStuckLocal(false);
+        if (co) setStartFor({ issue: co.issue });
         return;
       case "quick":
-        setStartFor({ issue: NEXT_TASK, checkedOut: false, onToday: false });
+        setStartFor({ issue: NEXT_TASK });
         return;
       case "else":
         if (resume) await run(() => app.resolve(resume.id, "handled"));
@@ -360,17 +346,6 @@ export function Home() {
     let taskId: string | null = target.issue.id || null;
     if (!taskId) taskId = (await app.today(m))[0]?.id ?? null; // no Today list: the next suggested task
     await begin({ kind: "focus", mode: m, taskId, fromSessionId: pending?.id ?? resume?.id });
-  }
-
-  async function startNoTimer(target: StartTarget) {
-    if (pending) await run(() => app.resolve(pending.id, "handled"));
-    // A task from the break shelf is checked out without the Today label.
-    const ok = await boardAct({ action: target.onToday ? "checkout" : "break", id: target.issue.id });
-    if (ok) {
-      setStartFor(null);
-      setStuckLocal(false);
-      setCelebrate(null);
-    }
   }
 
   /* ---------------- Back swipe ---------------- */
@@ -472,7 +447,6 @@ export function Home() {
             <div className="h-40 animate-pulse rounded-[2rem] bg-[#ddd3ff]" aria-hidden="true" />
           )
         }
-        onStart={(issue) => setStartFor({ issue, checkedOut: false, onToday: board?.today.some((i) => i.id === issue.id) ?? false })}
         onSwap={setSwapFrom}
         focusCapture={focusCapture}
         onCaptureFocused={() => setFocusCapture(false)}
@@ -485,7 +459,6 @@ export function Home() {
           minutes={minutes}
           busy={busy}
           onStart={(m) => startTimer(startFor, m)}
-          onNoTimer={startFor.checkedOut || !startFor.issue.id ? undefined : () => startNoTimer(startFor)}
           onClose={() => setStartFor(null)}
         />
       )}

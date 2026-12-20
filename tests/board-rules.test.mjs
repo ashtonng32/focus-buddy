@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   CAP, allDone, canAdd, canPull, checkinComment, checkoutComment, classify, countText, formatClock, formatStamp,
   isFollowUp, isMain, lastDayEnd, openCheckoutComment, parseCheckoutComment, pickCheckedOut, projectTag, splitToday,
-  staleDone, zonedToUtc, parseTimer, timerEnds, timerFromNow,
+  staleDone, zonedToUtc,
 } from "../lib/server/board/rules.ts";
 
 const issue = (extra = {}) => ({ status: "Ready", statusType: "unstarted", completedAt: null, project: "SRI", ...extra });
@@ -191,26 +191,4 @@ test("stale-Done sweep picks only issues finished before the cut-off", () => {
     CUT,
   );
   assert.deepEqual(got.map((i) => i.id), [1]);
-});
-
-test("timers ride on the check-out comment", () => {
-  const at = new Date("2026-12-14T16:05:00Z"); // 9:05 am Denver
-  assert.equal(checkoutComment(at, { mode: "steady", minutes: 50 }), "Checked out Dec 14 9:05 am · Steady timer, 50 min");
-  assert.equal(checkoutComment(at, { mode: null, minutes: 20 }), "Checked out Dec 14 9:05 am · Timer, 20 min");
-  assert.equal(checkoutComment(at, null), "Checked out Dec 14 9:05 am");
-  assert.deepEqual(parseTimer("Checked out Dec 14 9:05 am · Flow timer, 90 min"), { mode: "flow", minutes: 90 });
-  assert.deepEqual(parseTimer("Checked out Dec 14 9:05 am · Timer, 20 min"), { mode: null, minutes: 20 });
-  assert.equal(parseTimer("Checked out Dec 14 9:05 am"), null);
-  assert.equal(parseTimer("Checked out 9:05 am – checked in 10:40 am (95 min)"), null);
-  assert.equal(parseTimer("Checked out Dec 14 9:05 am · Steady timer, 0 min"), null);
-  assert.equal(parseTimer("Waiting · Steady timer, 50 min"), null);
-  // A timer comment still reads as an open check-out with the right start.
-  const p = parseCheckoutComment("Checked out Dec 14 9:05 am · Steady timer, 50 min");
-  assert.equal(p.open, true);
-  assert.equal(p.startMinutes, 9 * 60 + 5);
-  assert.equal(p.mins, null);
-  assert.equal(timerEnds(at, { mode: "steady", minutes: 50 }).toISOString(), "2026-12-14T16:55:00.000Z");
-  // Keep going 40 min after check-out with 30 more: 70 min from check-out.
-  assert.deepEqual(timerFromNow(at, new Date("2026-12-14T16:45:00Z"), 30, "steady"), { mode: "steady", minutes: 70 });
-  assert.equal(timerFromNow(at, at, 0, null).minutes, 1);
 });

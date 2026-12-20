@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { Clock, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { Mode } from "@/lib/app-state";
 import type { BoardIssue } from "@/lib/server/board/linear";
 import { MODES, projectTone } from "./theme";
@@ -35,21 +35,18 @@ export function BottomSheet({ label, title, onClose, children }: { label: string
   );
 }
 
-/** ▶ on a task: how are you feeling? Picking a mode starts its timer on the task (and checks it out). */
+/** Start a timer on a task (stuck or unmotivated): how are you feeling? A timer doesn't change the check-out. */
 export function StartSheet({
   issue,
   minutes,
   busy,
   onStart,
-  onNoTimer,
   onClose,
 }: {
   issue: Pick<BoardIssue, "id" | "title" | "tag">;
   minutes: Record<Mode, number>;
   busy: boolean;
   onStart: (mode: Mode) => void;
-  /** Check out with no timer. Absent when the task is already checked out. */
-  onNoTimer?: () => void;
   onClose: () => void;
 }) {
   return (
@@ -88,15 +85,6 @@ export function StartSheet({
             </button>
           );
         })}
-        {onNoTimer && (
-          <button
-            disabled={busy}
-            onClick={onNoTimer}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold text-[#6c6290] active:bg-white disabled:opacity-60"
-          >
-            <Clock className="size-4" /> No timer, just track my time
-          </button>
-        )}
       </div>
     </BottomSheet>
   );

@@ -11,10 +11,16 @@
 
 ## Latest: one screen, timer = check-out (branch `claude/ecstatic-bell-a7922v`)
 
-- [0013](decisions/0013-timer-is-checkout.md): starting a timer checks the task out; Done and Stop for now check it in with the time comment. The timer length rides on the check-out comment, so both boards show the same clock.
+- [0013](decisions/0013-checkout-and-timer-separate.md): starting a timer checks the task out; Done and Stop for now check it in with the time comment. The timer length rides on the check-out comment, so both boards show the same clock.
 - Phone: `/` and `/today` are one screen. Now card on top (timer, time's up, break, stuck, done), Start on every task. Design preview: `/preview?s=timer` (also `timeup`, `checkedout`, `stuck`, `done`, `back`, `break`, `start`, `switch`, `notion`) with `DEV_PREVIEW=1`.
 - Mac board: Start picker, countdown, time's-up card, Stuck? menu. Not published to the artifact yet.
 - Checked with mocked APIs and a stubbed connector only; no live Linear writes yet.
+
+## Latest: one phone screen (branch `claude/ecstatic-bell-a7922v`)
+
+- [0013](decisions/0013-checkout-and-timer-separate.md): check-out and timer stay separate. Check a task out to work; the checked-out card has Start a timer for when he's stuck. Done on a timer checks the task in.
+- `/` and `/today` are one screen with a Now card on top. Design preview: `/preview?s=checkedout` (also `timer`, `timeup`, `stuck`, `stuck-co`, `done`, `back`, `break`, `start`, `switch`, `notion`) with `DEV_PREVIEW=1`.
+- Mac board unchanged. Checked with mocked APIs only; no live Linear writes yet.
 
 ## Next step
 

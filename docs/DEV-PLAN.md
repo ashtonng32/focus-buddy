@@ -132,7 +132,7 @@ Done when: with an issue checked out on the board, a timer started from Stuck? o
 
 ## Phase 3b: One screen, timer = check-out (Ashton moved forward, 2026-12-20)
 
-Why: the timer and the task list felt like two apps ([decision 0013](decisions/0013-timer-is-checkout.md)).
+Why: the timer and the task list felt like two apps ([decision 0013](decisions/0013-checkout-and-timer-separate.md)).
 
 Done when: on the Pixel and the Mac, Start on a task asks how he feels, runs the timer in the Now card, and Done or Stop for now leaves the same time comment in Linear; a timer started on one device shows on the other.
 
@@ -142,6 +142,17 @@ Done when: on the Pixel and the Mac, Start on a task asks how he feels, runs the
 - [x] Mac board: Start picker, countdown ring, time's-up card that brings the app forward, Stuck? menu, Stop for now
 - [ ] Publish the Mac board from `board/` (Ashton's go-ahead)
 - [ ] Test on the Pixel, the Mac and the Kindle with a throwaway issue
+
+## Phase 3b: One screen (Ashton moved forward, 2026-12-20)
+
+Why: the timer and the task list felt like two apps ([decision 0013](decisions/0013-checkout-and-timer-separate.md)). They stay separate: check out to work, start a timer when stuck.
+
+Done when: on the Pixel, Ashton checks a task out, starts a timer from its card when stuck, stops it without losing the check-out, and Done on the timer leaves the time comment in Linear.
+
+- [x] `/` and `/today` are one screen; Now card for every moment; timer sheet with moods; Switch sheet; full-screen focus view with a way back
+- [x] Done on a timer checks the checked-out task in (Done, time comment); Moved it forward checks it in as Ready
+- [x] Mac board's Stuck? link lands on the timer picker for that task
+- [ ] Test on the Pixel with a throwaway issue
 
 ## Phase 4: 8:30 pm check-in sets the board (no code)
 

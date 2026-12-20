@@ -8,7 +8,7 @@ import { TodayScreen, type TodayView } from "@/components/today-screen";
 import type { Board } from "@/lib/server/board/linear";
 import { claudeLink, stuckPrompt } from "@/lib/claude-link";
 
-// ?s=<name>: today (idle), timer, timeup, pit, break, checkedout, done, stuck, talk, back, start, switch,
+// ?s=<name>: today (idle), timer, timeup, pit, break, checkedout, done, stuck, stuck-co, talk, back, start, switch,
 // today-loading, today-empty, today-error, notion, and the full-screen views focus-low|steady|flow, checkin, break-full,
 // break-over, waiting.
 
@@ -25,7 +25,7 @@ const today = [
 ];
 const coIssue = issue("ASH-101", "Finish the RPAS exemption summary", "SRI", { status: "In Progress", statusType: "started" });
 const board: Board = {
-  checkedOut: { issue: coIssue, uuid: "u1", commentId: "c1", startedAt: "2026-12-10T16:05:00.000Z", onToday: true, timer: null },
+  checkedOut: { issue: coIssue, uuid: "u1", commentId: "c1", startedAt: "2026-12-10T16:05:00.000Z", onToday: true },
   today,
   followUps: [issue("ASH-105", "Waiting on the logo files", "Blue Gold", { status: "Blocked" })],
   count: 4, cap: 5, canPull: false, cutoff: "2026-12-10T03:30:00.000Z",
@@ -48,7 +48,8 @@ const NOW: Record<string, NowState> = {
   break: { kind: "break", idea: "Read scriptures // spiritual book", note: "", remainingMs: 780_000, over: false },
   checkedout: { kind: "checkedOut", title, tag: "SRI", since: "Checked out 9:05 am · 25 min so far", canSwap: true },
   done: { kind: "done", title, failed: null },
-  stuck: { kind: "stuck", title, canWait: true, canSwitch: true },
+  stuck: { kind: "stuck", title, canWait: true, canSwitch: true, canTimer: false },
+  "stuck-co": { kind: "stuck", title, canWait: false, canSwitch: true, canTimer: true },
   talk: { kind: "talk", title, prompt: stuckPrompt(title, "Linear"), claudeHref: claudeLink(title, "Linear"), copied: null },
   back: { kind: "back", title, minutes },
 };
@@ -59,7 +60,7 @@ function Today({ now, view, sheet }: { now: NowState; view?: TodayView; sheet?: 
   return (
     <>
       <TodayScreen view={v} busy={false} message={null} nowOverride={Date.parse("2026-12-10T16:30:00.000Z")}
-        onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onStart={noop} onSwap={noop}
+        onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onSwap={noop}
         nowSlot={<NowCard state={now} busy={false} onAction={noop} />} />
       {sheet}
     </>
@@ -78,7 +79,7 @@ export function PreviewClient() {
     case "today-empty":
       return <Today now={NOW.today} view={{ kind: "board", board: { ...board, checkedOut: null, today: [], followUps: [], count: 0 } }} />;
     case "start":
-      return <Today now={NOW.today} sheet={<StartSheet issue={today[0]} minutes={minutes} busy={false} onStart={noop} onNoTimer={noop} onClose={noop} />} />;
+      return <Today now={NOW.checkedout} sheet={<StartSheet issue={coIssue} minutes={minutes} busy={false} onStart={noop} onClose={noop} />} />;
     case "switch":
       return <Today now={NOW.stuck} sheet={<SwitchSheet issues={today.filter((i) => !i.done)} minutes={20} busy={false} onPick={noop} onClose={noop} />} />;
     case "focus-low":

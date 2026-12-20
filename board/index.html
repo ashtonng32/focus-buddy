@@ -72,14 +72,7 @@ li.row:hover{box-shadow:0 8px 20px -14px rgba(60,40,140,.55)}li.row.sel{outline-
 .row:hover .acts,.row:focus-within .acts,.row.sel .acts{opacity:1}.acts:empty{display:none!important}.done .ti{text-decoration:line-through;text-decoration-thickness:1px;color:var(--soft)}
 .picker{grid-column:1/-1;margin:6px 0 2px;padding:8px;border-radius:18px;background:var(--white);box-shadow:var(--shadow);font-size:13px;color:var(--soft)}
 .picker button{width:100%;justify-content:flex-start;text-align:left;margin-top:2px;padding:7px 12px;min-height:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);font-weight:500;white-space:normal;overflow-wrap:anywhere}
-.picker button:hover,.picker a.btn:hover{background:var(--softbg)}#now .picker{margin-top:12px}
-.picker a.btn{width:100%;justify-content:flex-start;margin-top:2px;padding:7px 12px;min-height:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);font-weight:500}
-.modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.picker .modes button.mode{width:auto;flex:1 1 9em;justify-content:center;margin:0;padding:10px 12px;background:var(--card);color:var(--fg);font-weight:600}
-.picker .modes button.mode:hover{background:var(--chip)}.picker button.quiet{width:auto;color:var(--soft);margin-top:4px}
-.start .ico{width:13px;height:13px}.ring{width:32px;height:32px;transform:rotate(-90deg);flex:none}.ring circle{fill:none;stroke-width:4}.ring .track{stroke:var(--chip)}
-.ring .arc{stroke:var(--fg);stroke-linecap:round;stroke-dasharray:100 100;transition:stroke-dasharray .9s linear}.left{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
-#now.up{background:linear-gradient(160deg,#3a1d6e 0%,#a3466f 55%,#ff9b6a 100%);color:#fff}#now.up .lbl{color:rgba(255,255,255,.8)}#now.up .tag{background:rgba(255,255,255,.18);color:#fff}
-#now.up .sub-t{margin-top:8px;letter-spacing:.08em}#now.up .t em{font-style:italic;color:rgba(255,255,255,.85)}#now.up .nacts{margin:16px 0 0}#now.up button.quiet{color:rgba(255,255,255,.85)}
+.picker button:hover{background:var(--softbg)}#now .picker{margin-top:12px}
 #fu li.row,#shelfList li.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ti ac" "id ac";padding:8px 6px 8px 14px}
 #fu li.row{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#fu .ti,#shelfList .ti{font:500 14px/1.3 var(--sans);white-space:normal;overflow-wrap:anywhere}
 #fu .id,#shelfList .id{white-space:normal;font-size:12px}#fu .acts,#shelfList .acts{grid-area:ac;opacity:1;display:flex}
@@ -103,7 +96,7 @@ input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::plac
  li.row{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"tk ti tg" "tk id tg" ". ac ac"}.acts{grid-area:ac;display:none;opacity:1}.row.sel .acts,.row:focus-within .acts{display:flex}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active,a.btn:active{transform:none}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.289 1.723l.311.454"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.289 1.723l.311.454"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol></svg>
 <header>
   <div class="sun" aria-hidden="true"></div>
   <svg class="art" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"> <defs><g id="rng"><path d="M0 200V118l54-52 40 36 62-70 66 74 48-38 56 50 38-24 36 26v80Z" fill="var(--far)" opacity=".75"/> <path d="M0 200v-58l44-34 54 46 50-52 70 60 52-36 70 52 60-28v50Z" fill="var(--mid)" opacity=".9"/> <path d="M0 200v-26c40-30 84-34 130-10 44 22 84 16 128-6 48-24 98-14 142 12v30Z" fill="var(--near)"/></g></defs> <g transform="translate(0 2) scale(1 .5)"><use href="#rng"/><use href="#rng" transform="translate(800 0) scale(-1 1)"/><use href="#rng" transform="translate(800 0)"/></g> </svg>
@@ -120,7 +113,7 @@ input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::plac
   <section class="panel" id="pCap"><h2>Quick capture</h2><form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200" autocomplete="off"><button class="pen" type="submit">Add</button></form><p class="hint">Goes to Backlog with no project. <kbd>n</kbd> to jump here.</p></section>
   <section class="panel" id="pShelf"><details id="shelf" class="t-sage"><summary><span class="chip"><svg class="ico"><use href="#i-coffee"/></svg></span><span class="st"><b>I need a break</b><small>Something calm from another project</small></span><svg class="ico chev"><use href="#i-chev"/></svg></summary><ul id="shelfList"></ul></details></section>
   <details id="diagBox"><summary>Diagnostics</summary><pre id="diag"></pre></details></aside></div></div>
-<div id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden><p class="lbl">Keyboard</p><dl><dt><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd></dt><dd>Move between tasks</dd><dt><kbd>Enter</kbd></dt><dd>Start: pick a timer</dd><dt><kbd>d</kbd></dt><dd>Done</dd><dt><kbd>c</kbd></dt><dd>Stop for now (back to Ready)</dd><dt><kbd>g</kbd></dt><dd>Keep going when time's up</dd><dt><kbd>s</kbd></dt><dd>Swap</dd><dt><kbd>n</kbd> or <kbd>/</kbd></dt><dd>Quick capture</dd><dt><kbd>h</kbd></dt><dd>Hide a follow-up</dd><dt><kbd>Esc</kbd></dt><dd>Close pickers and this</dd><dt><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd></dt><dd>Show or hide the app</dd></dl><button type="button" class="soft sm" id="keysClose">Close</button></div>
+<div id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden><p class="lbl">Keyboard</p><dl><dt><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd></dt><dd>Move between tasks</dd><dt><kbd>Enter</kbd></dt><dd>I'm working on it</dd><dt><kbd>d</kbd></dt><dd>Done</dd><dt><kbd>c</kbd></dt><dd>Check in the task you're on</dd><dt><kbd>s</kbd></dt><dd>Swap</dd><dt><kbd>n</kbd> or <kbd>/</kbd></dt><dd>Quick capture</dd><dt><kbd>h</kbd></dt><dd>Hide a follow-up</dd><dt><kbd>Esc</kbd></dt><dd>Close pickers and this</dd><dt><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd></dt><dd>Show or hide the app</dd></dl><button type="button" class="soft sm" id="keysClose">Close</button></div>
 <script type="module">
 {
 const CONFIG = {
@@ -131,22 +124,7 @@ const CONFIG = {
   FOCUS_BUDDY_URL: "https://focus-buddy-lime.vercel.app",
   SHORTCUT: "Alt+Shift+T",
   DAY_ENDS: [20, 30], // the 8:30 pm check-in: Done issues count from the last one
-  TIMERS: { low: 10, steady: 50, flow: 90, keepGoing: 30 }, // minutes; keep in step with Focus Buddy's Settings
 };
-// Timer moods, as on the phone. Starting a timer is checking out: its length rides on the check-out comment,
-// "Checked out Dec 14 9:05 am · Steady timer, 50 min" (counted from check-out), so the phone shows the same clock.
-const MODES = { low: { label: "Low", word: "Low", tint: "sage" }, steady: { label: "Motivated", word: "Steady", tint: "violet" }, flow: { label: "Flow", word: "Flow", tint: "sunset" } };
-const MAX_TIMER = 24 * 60;
-const timerTail = (t) => (t ? ` · ${t.mode ? MODES[t.mode].word + " timer" : "Timer"}, ${Math.round(t.minutes)} min` : "");
-function parseTimer(body) {
-  if (!/^checked out\b/i.test(body) || /checked in/i.test(body)) return null;
-  const m = body.match(/·\s*(?:(low|steady|flow)\s+)?timer,\s*(\d{1,4})\s*min\b/i);
-  const n = m ? Number(m[2]) : 0;
-  return n > 0 && n <= MAX_TIMER ? { mode: m[1] ? m[1].toLowerCase() : null, minutes: n } : null;
-}
-const timerFromNow = (at, more, mode) => ({ mode, minutes: Math.min(MAX_TIMER, Math.max(0, Math.round((Date.now() - at) / 60000)) + Math.max(1, Math.round(more))) });
-const timerLeft = (co) => (co?.timer ? co.at.getTime() + co.timer.minutes * 60000 - Date.now() : null);
-const mmss = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s).padStart(2, "0"); };
 const FOLLOW_STATUSES = ["Blocked", "In Review"];
 const FIELDS = ["id", "title", "status", "statusType", "labels", "project", "completedAt", "updatedAt"];
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -164,7 +142,7 @@ const isFollow = (i) => FOLLOW_STATUSES.includes(i.status);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function lastDayEnd() { const d = new Date(); d.setHours(CONFIG.DAY_ENDS[0], CONFIG.DAY_ENDS[1], 0, 0); if (d > new Date()) d.setDate(d.getDate() - 1); return d; }
 
-let mcp = null, desk = null, S = { today: [], co: null }, busy = false, loadSeq = 0, selId = null;
+let mcp = null, S = { today: [], co: null }, busy = false, loadSeq = 0, selId = null;
 
 function friendly(e) {
   switch (errCode(e)) {
@@ -196,7 +174,7 @@ async function openCheckout(issue) {
     const c = (Array.isArray(p?.comments) ? p.comments : [])
       .filter((c) => c && typeof c.body === "string" && c.body.startsWith("Checked out") && c.id && !isNaN(new Date(c.createdAt)))
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
-    return c && !/checked in/i.test(c.body) ? { issue, commentId: c.id, at: new Date(c.createdAt), timer: parseTimer(c.body) } : null;
+    return c && !/checked in/i.test(c.body) ? { issue, commentId: c.id, at: new Date(c.createdAt) } : null;
   } catch (e) {
     if (AUTH_CODES.includes(errCode(e))) throw e; // a permission problem must show, not hide the check-out
     diag("comments skipped " + issue.id + " " + errCode(e)); return null;
@@ -266,19 +244,11 @@ async function sweepStale() {
     for (const i of old) await write("save_issue", { id: i.id, removeLabels: [CONFIG.LABEL] });
   } catch (e) { diag("sweep: " + errCode(e)); }
 }
-// Start on an issue, with a timer ({mode, minutes} from now) or without. Already on it: the timer's length is rewritten.
-async function checkOut(issue, timer) {
-  if (S.co && S.co.issue.id === issue.id) {
-    if (timer) await write("save_comment", { id: S.co.commentId, body: "Checked out " + fullStamp(S.co.at) + timerTail(timerFromNow(S.co.at, timer.minutes, timer.mode)) });
-    return;
-  }
+async function checkOut(issue) {
+  if (S.co && S.co.issue.id === issue.id) return;
   if (S.co) await checkIn(S.co, "Ready");
   await setState(issue.id, "In Progress");
-  await write("save_comment", { issueId: issue.id, body: "Checked out " + fullStamp(new Date()) + timerTail(timer) });
-}
-async function keepGoing() {
-  if (!S.co) return;
-  await write("save_comment", { id: S.co.commentId, body: "Checked out " + fullStamp(S.co.at) + timerTail(timerFromNow(S.co.at, CONFIG.TIMERS.keepGoing, S.co.timer?.mode ?? null)) });
+  await write("save_comment", { issueId: issue.id, body: "Checked out " + fullStamp(new Date()) });
 }
 async function tickDone(issue) {
   if (S.co && S.co.issue.id === issue.id) return checkIn(S.co, "Done");
@@ -311,95 +281,29 @@ function ico(name) { const s = document.createElementNS(NS, "svg"); s.setAttribu
 function button(label, fn, cls, tip) { const b = el("button", cls || "", label); b.type = "button"; if (tip) b.title = tip; b.onclick = () => act(() => fn(b)); return b; }
 const tagOf = (it) => CONFIG.TAGS[it.project] ?? it.project ?? "No project";
 const tintOf = (it) => "t-" + (CONFIG.TINTS[it.project] ?? "plain");
-const stuckPrompt = (t) => `I'm stuck on "${t}" and could use a hand. Ask me one quick question about what's in the way, then help me find a tiny first step. My Today list in Linear might help.`;
+function stuckLink(it) {
+  const u = CONFIG.FOCUS_BUDDY_URL + "/?task=" + encodeURIComponent(it.id);
+  if (!u.startsWith("https://")) return null;
+  const a = el("a", "btn outline", "Stuck?"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = "Start a Focus Buddy timer on this task"; return a;
+}
 function sinceText() {
   if (!S.co) return "";
   const m = Math.max(0, Math.round((Date.now() - S.co.at) / 60000));
   const dur = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
   return `Checked out ${hm(S.co.at)} · ${dur} so far`;
 }
-// Small countdown ring, as on the phone. The arc shrinks as time runs out.
-function ringSvg() {
-  const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "ring"); s.setAttribute("viewBox", "0 0 36 36"); s.setAttribute("aria-hidden", "true");
-  for (const cls of ["track", "arc"]) { const c = document.createElementNS(NS, "circle"); c.setAttribute("class", cls); c.setAttribute("cx", "18"); c.setAttribute("cy", "18"); c.setAttribute("r", "15"); c.setAttribute("pathLength", "100"); s.append(c); }
-  return s;
-}
-function tickClock() {
-  const left = timerLeft(S.co);
-  const t = document.querySelector("#now .left"), arc = document.querySelector("#now .arc"), since = document.querySelector("#now .since");
-  if (since) since.textContent = sinceText();
-  if (left === null) return;
-  if (left <= 0 && !$("now").classList.contains("up")) { renderNow(); nudge(); return; }
-  if (t) t.textContent = mmss(left) + " left";
-  if (arc) arc.style.strokeDasharray = `${Math.max(0, Math.min(100, (left / (S.co.timer.minutes * 60000)) * 100)).toFixed(2)} 100`;
-}
-// Time's up: bring the installed app to the front, once per timer.
-let nudged = "";
-function nudge() {
-  const key = S.co ? S.co.commentId + ":" + S.co.timer?.minutes : "";
-  if (!key || key === nudged) return;
-  nudged = key;
-  desk?.window?.show?.().catch(() => {});
-}
-// ▶ Start: how are you feeling? A mode starts its timer (and checks the task out); "No timer" just checks it out.
-function startButton(host, it, label = "Start", cls = "sm pen", noTimer = true) {
-  const b = el("button", cls + " start", label); b.type = "button"; b.prepend(ico("play")); b.title = "Start a timer on it (Enter)";
-  b.setAttribute("aria-expanded", "false"); b.onclick = () => openStart(host, it, b, noTimer); return b;
-}
-function openStart(host, it, btn, noTimer) {
-  if (togglePicker(host, btn)) return;
-  const box = el("div", "picker", "How are you feeling?"), row = el("div", "modes");
-  for (const m of Object.keys(MODES)) {
-    const b = button(`${MODES[m].label} · ${CONFIG.TIMERS[m]} min`, () => checkOut(it, { mode: m, minutes: CONFIG.TIMERS[m] }), "mode t-" + MODES[m].tint);
-    row.append(b);
-  }
-  box.append(row);
-  if (noTimer) box.append(button("No timer, just track my time", () => checkOut(it), "quiet sm"));
-  host.append(box); row.querySelector("button")?.focus();
-}
-// Stuck? on the task you're on: talk it through, take a break, or swap it.
-function stuckButton(host, co) {
-  const b = el("button", "soft stuck", "Stuck?"); b.type = "button"; b.title = "What do you need?";
-  b.setAttribute("aria-expanded", "false");
-  b.onclick = () => {
-    if (togglePicker(host, b)) return;
-    const box = el("div", "picker", "What do you need?");
-    const talk = el("a", "btn", "Talk it through with Claude"); talk.href = "https://claude.ai/new?q=" + encodeURIComponent(stuckPrompt(co.title)); talk.target = "_blank"; talk.rel = "noopener noreferrer";
-    const brk = el("button", "", "A break: something calm from another project"); brk.type = "button";
-    brk.onclick = () => { closePickers(); showPanel("shelf", true); $("shelf").open = true; $("shelf").scrollIntoView({ block: "nearest" }); };
-    box.append(talk, brk);
-    if (S.today.some((i) => i.id === co.id)) { const sw = el("button", "", "Swap it for another task"); sw.type = "button"; sw.onclick = () => { closePickers(); host.querySelector(".swap")?.click(); }; box.append(sw); }
-    host.append(box); box.querySelector("a, button")?.focus();
-  };
-  return b;
-}
 function renderNow() {
   const box = $("now"), co = S.co?.issue;
-  if (!co) { box.className = "idle"; box.replaceChildren(el("p", "lbl", "Now"), el("p", "t", "Nothing on the go. Press Start on a task.")); return; }
-  const left = timerLeft(S.co), mode = S.co.timer?.mode;
+  box.className = co ? tintOf(co) : "idle";
+  if (!co) { box.replaceChildren(el("p", "lbl", "Now"), el("p", "t", "Nothing checked out. Pick one below.")); return; }
   const head = el("div", "nhead"); head.append(el("p", "lbl", `Now · ${co.id}`), el("span", "tag", tagOf(co)));
+  const since = el("div", "since-card"), chip = el("span", "chip"); chip.append(ico("clock")); since.append(chip, el("p", "since", sinceText()));
   const acts = el("div", "nacts");
-  if (left !== null && left <= 0) {
-    box.className = "up";
-    const t = el("p", "t", "That's time. "); t.append(el("em", "", "How's it going?"));
-    acts.append(button("Keep going", keepGoing, "pen", `${CONFIG.TIMERS.keepGoing} more minutes (g)`), button("Done", async () => { await checkIn(S.co, "Done"); say("Nice, that one's done."); }, "soft", "Check in as Done (d)"), stuckButton(box, co), button("Stop for now", () => checkIn(S.co, "Ready"), "quiet", "Check in, back to Ready (c)"));
-    const sub = el("p", "lbl sub-t", co.title);
-    box.replaceChildren(head, sub, t, acts);
-    return;
-  }
-  box.className = mode ? "t-" + MODES[mode].tint : tintOf(co);
-  const clock = el("div", "since-card");
-  if (left !== null) {
-    clock.append(ringSvg(), el("p", "left", mmss(left) + " left"));
-    clock.title = `${MODES[mode]?.label ?? "Timer"}, ${S.co.timer.minutes} min from ${hm(S.co.at)}`;
-  } else { const chip = el("span", "chip"); chip.append(ico("clock")); clock.append(chip, el("p", "since", sinceText())); }
-  if (left === null) acts.append(startButton(box, co, "Start a timer", "pen", false));
-  acts.append(button("Done", async () => { await checkIn(S.co, "Done"); say("Nice, that one's done."); }, left === null ? "soft" : "pen", "Check in as Done (d)"), stuckButton(box, co));
-  acts.append(button("Stop for now", () => checkIn(S.co, "Ready"), "quiet", "Check in, back to Ready (c)"));
+  acts.append(button("Check in", () => checkIn(S.co, "Ready"), "pen", "Check in, back to Ready (c)"), button("Done", () => checkIn(S.co, "Done"), "soft", "Check in as Done (d)"));
+  const s = stuckLink(co); if (s) acts.append(s);
   if (S.today.some((i) => i.id === co.id)) acts.append(swapButton(box, co));
-  const nrow = el("div", "nrow"); nrow.append(clock, acts);
+  const nrow = el("div", "nrow"); nrow.append(since, acts);
   box.replaceChildren(head, el("p", "t", co.title), nrow);
-  tickClock();
 }
 function swapButton(host, it) {
   const b = el("button", "quiet sm swap", "Swap"); b.type = "button"; b.prepend(ico("shuffle")); b.title = "Swap for a Ready issue in this cycle (s)";
@@ -416,7 +320,7 @@ function row(it, kind) {
     r.append(ti, el("span", "id", `${it.id} · ${tagOf(it)} · ${it.status}`), a); return r;
   }
   if (kind === "shelf") {
-    const a = el("div", "acts"); a.append(startButton(r, it, "Start", "sm"));
+    const a = el("div", "acts"); a.append(button("I'm working on it", async () => { await checkOut(it); $("shelf").open = false; }, "sm", "Check it out (no Today label)"));
     r.append(ti, el("span", "id", `${it.id} · ${it.project}`), a); return r;
   }
   const t = el("button", "tick" + (done ? " on" : ""));
@@ -425,24 +329,19 @@ function row(it, kind) {
   t.disabled = done;
   t.onclick = () => act(() => tickDone(it));
   const a = el("div", "acts");
-  if (!done) a.append(startButton(r, it), swapButton(r, it));
+  if (!done) a.append(button("I'm working on it", () => checkOut(it), "sm", "Check out (Enter)"), swapButton(r, it));
   r.append(t, ti, el("span", "id", it.id), el("span", "tag", tagOf(it)), a);
   return r;
 }
 function closePickers() {
   document.querySelectorAll(".picker").forEach((p) => p.remove());
-  document.querySelectorAll("[aria-expanded]").forEach((b) => { if (b.tagName === "BUTTON") b.setAttribute("aria-expanded", "false"); });
-}
-// One picker at a time. True when this click closed the host's open picker (so the caller stops).
-function togglePicker(host, btn) {
-  const open = btn.getAttribute("aria-expanded") === "true" && host.querySelector(".picker");
-  closePickers();
-  if (open) return true;
-  btn.setAttribute("aria-expanded", "true");
-  return false;
+  document.querySelectorAll(".swap").forEach((b) => b.setAttribute("aria-expanded", "false"));
 }
 async function openPicker(host, old, btn) {
-  if (togglePicker(host, btn)) return;
+  const open = host.querySelector(".picker");
+  if (open) { open.remove(); btn.setAttribute("aria-expanded", "false"); return; }
+  closePickers();
+  btn.setAttribute("aria-expanded", "true");
   const box = el("div", "picker", "Looking for Ready issues in this cycle...");
   host.append(box);
   try {
@@ -524,10 +423,9 @@ document.addEventListener("keydown", (e) => {
   switch (e.key) {
     case "ArrowDown": case "j": move(1); break;
     case "ArrowUp": case "k": move(-1); break;
-    case "Enter": { const b = open ? r.querySelector(".start") : !it && S.co ? $("now").querySelector(".start") : null; if (b) b.click(); else return; break; }
+    case "Enter": if (open) act(() => checkOut(it)); else return; break;
     case "d": if (open) act(() => tickDone(it)); else if (!it && S.co) act(() => checkIn(S.co, "Done")); else return; break;
     case "c": if (S.co) act(() => checkIn(S.co, "Ready")); else return; break;
-    case "g": if (S.co && timerLeft(S.co) !== null && timerLeft(S.co) <= 0) act(keepGoing); else return; break;
     case "s": { const b = (open ? r : !it && S.co ? $("now") : null)?.querySelector(".swap"); if (b) b.click(); else return; break; }
     case "h": if (it && kind === "follow") act(() => hide(it)); else return; break;
     case "n": case "/": showPanel("cap", true); $("capText").focus(); break;
@@ -574,7 +472,6 @@ async function startDesktop() {
     }
     return;
   }
-  desk = d;
   d.app?.dock?.setIcon(drawIcon()).catch((e) => diag("icon " + e.message));
   const st = await d.permissions.state().catch(() => ({}));
   const want = lsGet("float") === "1";
@@ -611,9 +508,10 @@ async function init() {
   if (!mcp) { say("The Linear connector isn't available in this view.", true); return; }
   await load();
   const pickerOpen = () => !!document.querySelector(".picker");
+  const tick = () => { const s = document.querySelector("#now .since"); if (s) s.textContent = sinceText(); };
   setInterval(() => { if (!busy && !pickerOpen() && document.visibilityState === "visible") load(); }, 60000);
-  setInterval(tickClock, 1000); // also runs while hidden, so time's up can bring the app forward
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; tickClock(); if (!busy && !pickerOpen()) load(); });
+  setInterval(tick, 15000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; tick(); if (!busy && !pickerOpen()) load(); });
 }
 init().catch((e) => say("Failed to start: " + (e?.message ?? e)));
 }

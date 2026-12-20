@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { authedDb, loadSettings, sessionOut, unauthorized, type Kind, type Mode } from "@/lib/server/api";
 import { getTask } from "@/lib/server/tasks";
 import { pickBreak } from "@/lib/server/breaks";
-import { linkStart } from "@/lib/server/now";
 
 const MODES: Mode[] = ["low", "steady", "flow"];
 const KINDS: Kind[] = ["focus", "switch", "break"];
@@ -62,14 +61,11 @@ export async function POST(req: Request) {
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Starting a timer on a task is checking it out (the old one is checked in first).
-  const linearFailed = taskId ? !(await linkStart(taskId, body.mode, minutes)) : false;
-
   if (body.fromSessionId) {
     await db.from("sessions").update({ handled_at: new Date().toISOString(), resume_pending: false }).eq("id", body.fromSessionId);
     if (kind === "break" || kind === "switch") {
       await db.from("events").insert({ session_id: body.fromSessionId, action: kind });
     }
   }
-  return NextResponse.json({ session: sessionOut(data), linearFailed });
+  return NextResponse.json({ session: sessionOut(data) });
 }

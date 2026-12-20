@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
-import { authedSession, loadSettings, unauthorized } from "@/lib/server/api";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { stopStaleTimers } from "@/lib/server/now";
+import { authedSession, unauthorized } from "@/lib/server/api";
 import { tasksAppName } from "@/lib/server/tasks";
 import { parseIdentifier } from "@/lib/server/tasks/checkout";
 import {
-  BoardError, capture, checkin, checkout, done, extendTimer, getBoard, getBreakShelf, getSwapCandidates, hide, pull, swap,
-  takeBreak,
+  BoardError, capture, checkin, checkout, done, getBoard, getBreakShelf, getSwapCandidates, hide, pull, swap, takeBreak,
 } from "@/lib/server/board/linear";
 
 // The Today board for the phone page. GET: the board, or ?part=swap|break for the lazy lists. POST: one action.
@@ -31,8 +28,8 @@ export async function GET(req: Request) {
   }
 }
 
-type Action = "checkout" | "checkin" | "done" | "hide" | "swap" | "pull" | "capture" | "break" | "extend";
-const ACTIONS: Action[] = ["checkout", "checkin", "done", "hide", "swap", "pull", "capture", "break", "extend"];
+type Action = "checkout" | "checkin" | "done" | "hide" | "swap" | "pull" | "capture" | "break";
+const ACTIONS: Action[] = ["checkout", "checkin", "done", "hide", "swap", "pull", "capture", "break"];
 const MAX_BODY = 2000;
 const MAX_TITLE = 200;
 
@@ -48,15 +45,8 @@ function ident(body: Record<string, unknown>, key: string): string {
 async function run(body: Record<string, unknown>): Promise<string | void> {
   const action = body.action as Action;
   switch (action) {
-    case "checkout": // no timer: a timer starts through /api/session, which checks out too
-      await checkout(ident(body, "id"));
-      return;
-    case "extend": {
-      // Keep going on a timer started elsewhere (the Mac board): Ashton's Keep going length.
-      const s = await loadSettings(createAdminClient());
-      await extendTimer(Number(s.keepgoing_min) || 30);
-      return;
-    }
+    case "checkout":
+      return checkout(ident(body, "id"));
     case "checkin": {
       if (body.mode !== "ready" && body.mode !== "done") throw bad();
       return checkin(body.mode);
@@ -77,8 +67,7 @@ async function run(body: Record<string, unknown>): Promise<string | void> {
       return capture(title);
     }
     case "break":
-      await takeBreak(ident(body, "id"));
-      return;
+      return takeBreak(ident(body, "id"));
   }
 }
 
@@ -100,8 +89,6 @@ export async function POST(req: Request) {
     const message = await run(body);
     // The write cleared the cache, so this reads Linear fresh. If only the read fails, the write still happened.
     const board = await getBoard().catch(() => null);
-    // A phone timer on a task that is no longer checked out ends quietly (no time's-up notification).
-    if (board) await stopStaleTimers(createAdminClient(), board.checkedOut?.uuid ?? null).catch(() => {});
     return NextResponse.json({ ok: true, ...(message ? { message } : {}), board }, noStore);
   } catch (e) {
     if (e instanceof BoardError) return fail(e.message, e.status);

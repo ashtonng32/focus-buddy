@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, ChevronDown, Coffee, Play, Plus, Settings } from "lucide-react";
+import { Check, ChevronDown, Coffee, Plus, Settings } from "lucide-react";
 import type { Board, BoardIssue } from "@/lib/server/board/linear";
 import { countText } from "@/lib/server/board/rules";
 import { Landscape } from "./art";
@@ -34,8 +34,6 @@ export type TodayProps = {
   onRetry: () => void;
   /** The Now card (timer, check-out, break, stuck...). */
   nowSlot: ReactNode;
-  /** ▶ on a task (Today or the break shelf): open the start sheet. */
-  onStart: (issue: BoardIssue) => void;
   /** Swap on a Today task: open the swap sheet. */
   onSwap: (id: string) => void;
   /** Under everything (notification setup). */
@@ -107,14 +105,12 @@ function TodayRow({
   index,
   busy,
   onAction,
-  onStart,
   onSwap,
 }: {
   issue: BoardIssue;
   index: number;
   busy: boolean;
   onAction: TodayProps["onAction"];
-  onStart: () => void;
   onSwap: () => void;
 }) {
   const tone = projectTone(issue.tag);
@@ -150,11 +146,10 @@ function TodayRow({
         <div className="flex flex-wrap items-center gap-2 pl-14">
           <button
             disabled={busy}
-            onClick={onStart}
-            aria-label={`Start: ${issue.title}`}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#5b3fd0] px-5 text-sm font-semibold text-white shadow-[0_10px_20px_-12px_rgba(91,63,208,0.8)] transition active:scale-[0.98] active:bg-[#4a2fb8] disabled:opacity-60"
+            onClick={() => onAction({ action: "checkout", id: issue.id })}
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#5b3fd0] px-5 text-sm font-semibold text-white shadow-[0_10px_20px_-12px_rgba(91,63,208,0.8)] transition active:scale-[0.98] active:bg-[#4a2fb8] disabled:opacity-60"
           >
-            <Play className="size-4 fill-current" /> Start
+            I&apos;m working on it
           </button>
           <Chip tone="quiet" disabled={busy} onClick={onSwap}>
             Swap
@@ -239,7 +234,7 @@ export function SwapSheet({
   );
 }
 
-function BreakShelf({ busy, onLoadPart, onStart }: { busy: boolean; onLoadPart: TodayProps["onLoadPart"]; onStart: TodayProps["onStart"] }) {
+function BreakShelf({ busy, onLoadPart, onAction }: { busy: boolean; onLoadPart: TodayProps["onLoadPart"]; onAction: TodayProps["onAction"] }) {
   const [open, setOpen] = useState(false);
   const [issues, setIssues] = useState<BoardIssue[] | null | undefined>(undefined);
   function toggle() {
@@ -268,10 +263,9 @@ function BreakShelf({ busy, onLoadPart, onStart }: { busy: boolean; onLoadPart: 
             <IssuePicker
               issues={issues}
               busy={busy}
-              label="Start"
-              onPick={(i) => {
-                setOpen(false);
-                onStart(i);
+              label="Take a break with"
+              onPick={async (i) => {
+                if (await onAction({ action: "break", id: i.id })) setOpen(false);
               }}
             />
           )}
@@ -392,7 +386,7 @@ function Sheet({ children }: { children: ReactNode }) {
 }
 
 export function TodayScreen(props: TodayProps) {
-  const { view, busy, message, onAction, onLoadPart, onRetry, onStart, onSwap } = props;
+  const { view, busy, message, onAction, onLoadPart, onRetry, onSwap } = props;
   const now = useNow(props.nowOverride);
   const board = view.kind === "board" ? view.board : null;
 
@@ -444,7 +438,6 @@ export function TodayScreen(props: TodayProps) {
                       index={n}
                       busy={busy}
                       onAction={onAction}
-                      onStart={() => onStart(i)}
                       onSwap={() => onSwap(i.id)}
                     />
                   ))}
@@ -465,7 +458,7 @@ export function TodayScreen(props: TodayProps) {
             )}
 
             <CaptureBox busy={busy} onAction={onAction} focus={props.focusCapture} onFocused={props.onCaptureFocused} />
-            <BreakShelf busy={busy} onLoadPart={onLoadPart} onStart={onStart} />
+            <BreakShelf busy={busy} onLoadPart={onLoadPart} onAction={onAction} />
 
             {board.followUps.length > 0 && <FollowUps issues={board.followUps} busy={busy} onAction={onAction} />}
           </>
