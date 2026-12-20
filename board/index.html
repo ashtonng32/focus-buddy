@@ -77,7 +77,9 @@ li.row:hover{box-shadow:0 8px 20px -14px rgba(60,40,140,.55)}li.row.sel{outline-
 #fu li.row{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#fu .ti,#shelfList .ti{font:500 14px/1.3 var(--sans);white-space:normal;overflow-wrap:anywhere}
 #fu .id,#shelfList .id{white-space:normal;font-size:12px}#fu .acts,#shelfList .acts{display:flex}
 #pull{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}#pull:empty{display:none}#pull .empty{font:italic 400 18px/1.3 var(--serif);color:var(--ink);padding:0 4px}
-form{display:flex;gap:8px;margin-top:8px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.projs{display:flex;flex-wrap:wrap;gap:6px;width:100%}.proj{position:relative;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}
+.proj input{position:absolute;opacity:0;width:1px;height:1px;margin:0}.proj:hover{box-shadow:inset 0 0 0 1.5px var(--chip)}.proj:has(input:checked){box-shadow:inset 0 0 0 2px var(--fg)}.proj:has(input:focus-visible){outline:2.5px solid var(--ring);outline-offset:2px}
 input[type=text]{flex:1;min-height:40px;font:15px var(--sans);padding:0 16px;border-radius:999px;border:0;background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#e3dcf7,#3b2e7e),var(--shadow)}
 input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::placeholder{color:var(--soft)}form button{min-height:40px}
 .hint{margin:6px 6px 0;font-size:12px;color:var(--soft)}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
@@ -122,7 +124,7 @@ input:focus-visible{outline:2px solid var(--ring);outline-offset:1px}input::plac
   <div id="ctog" role="group" aria-label="Show more"><button type="button" class="quiet sm" data-p="cap" aria-pressed="false" title="Quick capture (n)">Capture</button><button type="button" class="quiet sm" data-p="fu" aria-pressed="false" title="Blocked or in review">Follow-ups</button><button type="button" class="quiet sm" data-p="stuck" aria-pressed="false" title="Timer, break, talk it through, or moved it forward">Stuck?</button></div></main>
 <aside class="side">
   <section class="panel" id="pFu"><h2>Follow-ups <small>Blocked or in review</small></h2><ul id="fu"></ul></section>
-  <section class="panel" id="pCap"><h2>Quick capture</h2><form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200" autocomplete="off"><button class="pen" type="submit">Add</button></form><p class="hint">Goes to Backlog with no project. <kbd>n</kbd> to jump here.</p></section>
+  <section class="panel" id="pCap"><h2>Quick capture</h2><form id="cap"><input type="text" id="capText" placeholder="Capture a thought" aria-label="Quick capture" maxlength="200" autocomplete="off"><button class="pen" type="submit">Add</button><div class="projs" id="capProj" role="radiogroup" aria-label="Project"></div></form><p class="hint">Goes to Backlog in the project you pick. <kbd>n</kbd> to jump here.</p></section>
   <section class="panel" id="pStuck"><h2>Stuck? <small>for the task you're on</small></h2><div id="stuckSide"></div><details id="shelf" class="t-sage"><summary><span class="st"><b>Or do something lighter</b><small>Ready tasks from other projects</small></span><svg class="ico chev"><use href="#i-chev"/></svg></summary><ul id="shelfList"></ul></details></section>
   <details id="diagBox"><summary>Diagnostics</summary><pre id="diag"></pre></details></aside></div></div>
 <div id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden><p class="lbl">Keyboard</p><dl><dt><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd></dt><dd>Move between tasks</dd><dt><kbd>Enter</kbd></dt><dd>I'm working on it</dd><dt><kbd>d</kbd></dt><dd>Done</dd><dt><kbd>c</kbd></dt><dd>Check in the task you're on</dd><dt><kbd>s</kbd></dt><dd>Swap</dd><dt><kbd>n</kbd> or <kbd>/</kbd></dt><dd>Quick capture</dd><dt><kbd>h</kbd></dt><dd>Hide a follow-up</dd><dt><kbd>f</kbd></dt><dd>Start a timer, then <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> for 10, 50 or 90 min</dd><dt><kbd>b</kbd></dt><dd>Break: 15-minute timer</dd><dt><kbd>t</kbd></dt><dd>Talk it through with Claude</dd><dt><kbd>m</kbd></dt><dd>Moved it forward (Blocked)</dd><dt><kbd>Esc</kbd></dt><dd>Close pickers and this</dd><dt><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd></dt><dd>Show or hide the app</dd></dl><button type="button" class="soft sm" id="keysClose">Close</button></div>
@@ -132,6 +134,7 @@ const CONFIG = {
   MAIN_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform", "Predictit"], // Predictit: no issues until it lands
   TAGS: { "Ops Platform": "SRI + Nimbus" },
   TINTS: { SRI: "violet", Nimbus: "sage", "Blue Gold": "sunset", "Ops Platform": "plain" }, // card colour per project; others plain
+  CAPTURE_PROJECTS: ["SRI", "Nimbus", "Blue Gold", "Ops Platform", "Focus Buddy", "Personal"], // quick capture choices; names must match Linear
   CAP: 5, TEAM: "ASH", LABEL: "Today", SERVER: "Linear",
   FOCUS_BUDDY_URL: "https://focus-buddy-lime.vercel.app",
   SHORTCUT: "Alt+Shift+T",
@@ -286,9 +289,11 @@ async function swapTo(old, next) {
   await write("save_issue", upd);
   await write("save_issue", { id: next.id, addLabels: [CONFIG.LABEL] }); // one out, one in: the count never grows
 }
-async function capture(title) {
-  await write("save_issue", { team: CONFIG.TEAM, title, assignee: "me", state: "Backlog" });
-  say("Captured to Backlog.");
+async function capture(title, project) {
+  const input = { team: CONFIG.TEAM, title, assignee: "me", state: "Backlog" };
+  if (CONFIG.CAPTURE_PROJECTS.includes(project)) input.project = project; // only a name from the list goes to Linear
+  await write("save_issue", input);
+  say(project ? `Captured to ${project}, in Backlog.` : "Captured to Backlog, no project.");
 }
 
 // Rendering
@@ -555,11 +560,22 @@ async function loadShelf() {
   } catch (e) { box.replaceChildren(el("li", "empty", friendly(e))); }
 }
 $("shelf").addEventListener("toggle", () => { if ($("shelf").open && mcp) loadShelf(); });
+// Quick capture's project pills: real radio buttons, so arrows and Tab work. Back to "No project" after each add.
+function renderCapProj() {
+  const pill = (value, label, tint) => {
+    const l = el("label", "proj " + tint), r = el("input");
+    r.type = "radio"; r.name = "capProj"; r.value = value; r.checked = !value;
+    l.append(r, document.createTextNode(label)); return l;
+  };
+  $("capProj").replaceChildren(pill("", "No project", "t-plain"), ...CONFIG.CAPTURE_PROJECTS.map((p) => pill(p, p, tintOf({ project: p }))));
+}
+renderCapProj();
 $("cap").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const t = $("capText").value.trim();
   if (!t || !mcp) return;
-  act(async () => { await capture(t); $("capText").value = ""; });
+  const project = $("cap").querySelector('input[name="capProj"]:checked')?.value ?? "";
+  act(async () => { await capture(t, project); $("capText").value = ""; renderCapProj(); });
 });
 { const d = new Date(); $("date").textContent = `${MON[d.getMonth()]} ${d.getDate()}`; }
 

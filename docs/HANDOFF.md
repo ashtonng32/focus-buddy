@@ -12,6 +12,7 @@
 ## Latest: Mac app is Focus Buddy, with a timer in Stuck? (branch `claude/ecstatic-bell-a7922v`)
 
 - [0014](decisions/0014-mac-board-focus-timer.md): the installed Mac app is renamed Focus Buddy. Stuck? > Start a timer opens a mood picker (10, 50, 90 min), a ring and a time's-up card. No Linear writes except Done. Live as version `1797800441-e6c2`.
+- Quick capture has project pills (No project, SRI, Nimbus, Blue Gold, Ops Platform, Focus Buddy, Personal). Live as `1797800753-d0b3`. The Dock name stays "Today board" until the app is reinstalled.
 - `board/index.html` now matches the live page (it had a break timer, Talk it through and Moved it forward that weren't in the repo).
 
 ## Latest: one phone screen (branch `claude/ecstatic-bell-a7922v`)

@@ -5,7 +5,11 @@ Source for the Mac app, a Claude artifact installed as a desktop app and titled 
 
 - Artifact slug: `7ba149b2-86c1-4fde-963f-c0010dec73bf`
 - URL: https://claude.ai/artifact/GGT3fpAuVLnvwaywDkB2Qe (private to the owner; sign-in required)
-- Live version: `1797800441-e6c2` (2026-12-20, focus timer in Stuck?)
+- Live version: `1797800753-d0b3` (2026-12-20, project pills on quick capture)
+
+## Renaming the installed app
+
+The installed app takes its name from the page's `<title>` when it is installed, and keeps it. After a rename, remove the old app and choose Install as app again.
 
 ## Republish
 
@@ -40,7 +44,7 @@ All calls are on the `Linear` connector with `cache: false`. Reads: `list_issues
 | Hide (follow-ups) | `save_issue {id, removeLabels: ["Today"]}` |
 | Pull one more | shown when every main Today issue is Done: `save_issue {id, addLabels: ["Today"]}` on the first Ready issue in the current cycle (main project, no Today label). Exempt from the cap of 5 |
 | Swap | picker of Ready cycle issues; checks the old one in if checked out; `save_issue {id: old, removeLabels: ["Today"], state: "Ready" if it was In Progress}`; `save_issue {id: new, addLabels: ["Today"]}` |
-| Add (quick capture) | `save_issue {team: "ASH", title, assignee: "me", state: "Backlog"}` |
+| Add (quick capture) | `save_issue {team: "ASH", title, assignee: "me", state: "Backlog", project}`; `project` only when a pill from `CONFIG.CAPTURE_PROJECTS` is picked (default No project) |
 | Or do something lighter (in Stuck?) | lists Ready issues in non-main projects without Today; picking one is a check-out (no label change) |
 | Float on top (installed app only) | window `frameless + alwaysOnTop`, global shortcut Alt+Shift+T show/hide, menu bar item "Focus" |
 
