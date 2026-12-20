@@ -1,92 +1,101 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import {
-  BackToTaskScreen,
-  BreakScreen,
-  CheckInScreen,
-  DoneScreen,
-  FocusScreen,
-  StartScreen,
-  StuckScreen,
-  TalkScreen,
-  TaskPreviewScreen,
-  WaitingScreen,
-} from "@/components/screens";
-import { TodayScreen } from "@/components/today-screen";
+import { BreakScreen, CheckInScreen, FocusScreen, WaitingScreen } from "@/components/screens";
+import { NowCard, type NowState } from "@/components/now-card";
+import { StartSheet, SwitchSheet } from "@/components/start-sheet";
+import { TodayScreen, type TodayView } from "@/components/today-screen";
 import type { Board } from "@/lib/server/board/linear";
 import { claudeLink, stuckPrompt } from "@/lib/claude-link";
 
+// ?s=<name>: today (idle), timer, timeup, pit, break, checkedout, done, stuck, talk, back, start, switch,
+// today-loading, today-empty, today-error, notion, and the full-screen views focus-low|steady|flow, checkin, break-full,
+// break-over, waiting.
+
 const noop = () => {};
+const noopAsync = async () => true;
 
 const issue = (id: string, title: string, tag: string, o: Partial<Board["today"][number]> = {}) => ({
   id, title, status: "Ready", statusType: "unstarted", project: tag, tag, done: false, completedAt: null, ...o,
 });
+const today = [
+  issue("ASH-102", "Draft the Nimbus onboarding email", "Nimbus"),
+  issue("ASH-103", "Fix the cart banner on mobile", "Blue Gold"),
+  issue("ASH-104", "Book the dentist", "Personal", { done: true, status: "Done", statusType: "completed", completedAt: "2026-12-10T15:00:00.000Z" }),
+];
+const coIssue = issue("ASH-101", "Finish the RPAS exemption summary", "SRI", { status: "In Progress", statusType: "started" });
 const board: Board = {
-  checkedOut: { issue: issue("ASH-101", "Finish the RPAS exemption summary", "SRI", { status: "In Progress", statusType: "started" }), commentId: "c1", startedAt: "2026-12-10T16:05:00.000Z", onToday: true },
-  today: [
-    issue("ASH-102", "Draft the Nimbus onboarding email", "Nimbus"),
-    issue("ASH-103", "Fix the cart banner on mobile", "Blue Gold"),
-    issue("ASH-104", "Book the dentist", "Personal", { done: true, status: "Done", statusType: "completed", completedAt: "2026-12-10T15:00:00.000Z" }),
-  ],
+  checkedOut: { issue: coIssue, uuid: "u1", commentId: "c1", startedAt: "2026-12-10T16:05:00.000Z", onToday: true, timer: null },
+  today,
   followUps: [issue("ASH-105", "Waiting on the logo files", "Blue Gold", { status: "Blocked" })],
   count: 4, cap: 5, canPull: false, cutoff: "2026-12-10T03:30:00.000Z",
 };
-const noopAsync = async () => true;
 const loadPart = async (part: "swap" | "break") =>
   part === "swap" ? [issue("ASH-110", "Review the board copy", "SRI")] : [issue("ASH-120", "Tidy the garage shelf", "Personal")];
 
-const task = { id: "1", title: "Getting Shipping Wrapped Up", firstStep: "Print the labels." };
+const title = coIssue.title;
+const minutes = { low: 10, steady: 50, flow: 90 };
+const timer = (o: Partial<Extract<NowState, { kind: "timer" }>> = {}): NowState => ({
+  kind: "timer", mode: "steady", taskKind: "focus", title, tag: "SRI", firstStep: "Open the draft and fix the first heading.",
+  remainingMs: 1_650_000, totalMs: 3_000_000, pitStop: false, canWait: true, canExpand: true, ...o,
+});
+const NOW: Record<string, NowState> = {
+  today: { kind: "idle", quick: false },
+  notion: { kind: "idle", quick: true },
+  timer: timer(),
+  timeup: timer({ remainingMs: 0 }),
+  pit: timer({ remainingMs: 0, mode: "flow", pitStop: true }),
+  break: { kind: "break", idea: "Read scriptures // spiritual book", note: "", remainingMs: 780_000, over: false },
+  checkedout: { kind: "checkedOut", title, tag: "SRI", since: "Checked out 9:05 am · 25 min so far", canSwap: true },
+  done: { kind: "done", title, failed: null },
+  stuck: { kind: "stuck", title, canWait: true, canSwitch: true },
+  talk: { kind: "talk", title, prompt: stuckPrompt(title, "Linear"), claudeHref: claudeLink(title, "Linear"), copied: null },
+  back: { kind: "back", title, minutes },
+};
+
+function Today({ now, view, sheet }: { now: NowState; view?: TodayView; sheet?: React.ReactNode }) {
+  const withCo = now.kind === "timer" || now.kind === "checkedOut" || now.kind === "stuck" || now.kind === "talk" || now.kind === "back";
+  const v: TodayView = view ?? { kind: "board", board: withCo ? board : { ...board, checkedOut: null } };
+  return (
+    <>
+      <TodayScreen view={v} busy={false} message={null} nowOverride={Date.parse("2026-12-10T16:30:00.000Z")}
+        onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onStart={noop} onSwap={noop}
+        nowSlot={<NowCard state={now} busy={false} onAction={noop} />} />
+      {sheet}
+    </>
+  );
+}
 
 export function PreviewClient() {
-  const s = useSearchParams().get("s") ?? "start";
+  const s = useSearchParams().get("s") ?? "today";
   switch (s) {
-    case "today":
     case "today-loading":
+      return <Today now={NOW.today} view={{ kind: "loading" }} />;
+    case "today-error":
+      return <Today now={NOW.notion} view={{ kind: "error", message: "Linear didn't answer. Try again." }} />;
+    case "notion":
+      return <Today now={NOW.notion} view={{ kind: "linearOnly" }} />;
     case "today-empty":
-    case "today-error": {
-      const view =
-        s === "today-loading" ? { kind: "loading" as const }
-        : s === "today-error" ? { kind: "error" as const, message: "Linear didn't answer. Try again." }
-        : { kind: "board" as const, board: s === "today-empty" ? { ...board, checkedOut: null, today: [], followUps: [], count: 0 } : board };
-      return (
-        <TodayScreen view={view} busy={false} message={null} nowOverride={Date.parse("2026-12-10T16:30:00.000Z")}
-          onAction={noopAsync} onLoadPart={loadPart} onRetry={noop} onStuck={noop} />
-      );
-    }
-    case "task":
-      return <TaskPreviewScreen task={task} mode="steady" kind="focus" minutes={50} canSwap busy={false} onStart={noop} onSwap={noop} onBack={noop} />;
+      return <Today now={NOW.today} view={{ kind: "board", board: { ...board, checkedOut: null, today: [], followUps: [], count: 0 } }} />;
+    case "start":
+      return <Today now={NOW.today} sheet={<StartSheet issue={today[0]} minutes={minutes} busy={false} onStart={noop} onNoTimer={noop} onClose={noop} />} />;
     case "switch":
-      return <TaskPreviewScreen task={task} mode="low" kind="switch" minutes={20} canSwap busy={false} onStart={noop} onSwap={noop} onBack={noop} />;
+      return <Today now={NOW.stuck} sheet={<SwitchSheet issues={today.filter((i) => !i.done)} minutes={20} busy={false} onPick={noop} onClose={noop} />} />;
     case "focus-low":
     case "focus-steady":
     case "focus-flow": {
       const mode = s.replace("focus-", "") as "low" | "steady" | "flow";
-      return <FocusScreen mode={mode} kind="focus" title={task.title} firstStep={task.firstStep} remainingMs={1_650_000} totalMs={3_000_000} onDone={noop} onStuck={noop} onStop={noop} />;
+      return <FocusScreen mode={mode} kind="focus" title={title} firstStep="Open the draft." remainingMs={1_650_000} totalMs={3_000_000} onDone={noop} onStuck={noop} onStop={noop} onList={noop} />;
     }
     case "checkin":
-      return <CheckInScreen pitStop={false} onKeep={noop} onDone={noop} onStuck={noop} onWaiting={noop} onStop={noop} />;
-    case "pit":
-      return <CheckInScreen pitStop onKeep={noop} onDone={noop} onStuck={noop} onWaiting={noop} onStop={noop} />;
-    case "break":
-      return <BreakScreen idea="Read scriptures // spiritual book" note="" remainingMs={780_000} over={false} onAnother={noop} onBack={noop} onStop={noop} />;
-    case "break-timer":
-      return <BreakScreen idea="Xbox // Switch" note="Set a timer so it doesn't take over." remainingMs={780_000} over={false} onAnother={noop} onBack={noop} onStop={noop} />;
+      return <CheckInScreen pitStop={false} onKeep={noop} onDone={noop} onStuck={noop} onWaiting={noop} onStop={noop} onList={noop} />;
+    case "break-full":
+      return <BreakScreen idea="Xbox // Switch" note="Set a timer so it doesn't take over." remainingMs={780_000} over={false} onAnother={noop} onBack={noop} onStop={noop} onList={noop} />;
     case "break-over":
-      return <BreakScreen idea="" note="" remainingMs={0} over onAnother={noop} onBack={noop} onStop={noop} />;
-    case "done":
-      return <DoneScreen title={task.title} notionFailed={false} tasksApp="Linear" busy={false} onNext={noop} onBreak={noop} onStop={noop} />;
-    case "done-fail":
-      return <DoneScreen title={task.title} notionFailed tasksApp="Linear" busy={false} onNext={noop} onBreak={noop} onStop={noop} />;
-    case "stuck":
-      return <StuckScreen busy={false} onBreak={noop} onSwitch={noop} onTalk={noop} onWaiting={noop} onStop={noop} />;
+      return <BreakScreen idea="" note="" remainingMs={0} over onAnother={noop} onBack={noop} onStop={noop} onList={noop} />;
     case "waiting":
-      return <WaitingScreen title={task.title} busy={false} onSave={noop} onCancel={noop} />;
-    case "back":
-      return <BackToTaskScreen title={task.title} minutes={{ low: 10, steady: 50, flow: 90 }} busy={false} onPick={noop} onElse={noop} onStop={noop} />;
-    case "talk":
-      return <TalkScreen message={stuckPrompt(task.title, "Linear")} copied={null} claudeHref={claudeLink(task.title, "Linear")} onCopy={noop} onBack={noop} onStop={noop} />;
+      return <WaitingScreen title={title} busy={false} onSave={noop} onCancel={noop} />;
     default:
-      return <StartScreen minutes={{ low: 10, steady: 50, flow: 90 }} busy={false} failed={false} push={null} onPick={noop} />;
+      return <Today now={NOW[s] ?? NOW.today} />;
   }
 }

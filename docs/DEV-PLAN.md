@@ -1,6 +1,6 @@
 # Focus Buddy: development plan (Today board)
 
-Updated: 2026-12-10
+Updated: 2026-12-20
 
 Build order for the Today board. Spec: [PRD-TODAY-BOARD.md](PRD-TODAY-BOARD.md). Why: [INTENT.md](INTENT.md). The MVP plan is in [PRD.md](PRD.md); the V2 Duet plan is paused ([PLAN-V2.md](PLAN-V2.md), [decision 0005](decisions/0005-duet-work-deferred.md)).
 
@@ -129,6 +129,19 @@ Done when: with an issue checked out on the board, a timer started from Stuck? o
 - [x] Kindle: no screen change; it already takes the first task from `/api/today`
 - [x] Tests for the provider and the route (`npm test`)
 - [ ] Check on the Pixel and the Kindle
+
+## Phase 3b: One screen, timer = check-out (Ashton moved forward, 2026-12-20)
+
+Why: the timer and the task list felt like two apps ([decision 0013](decisions/0013-timer-is-checkout.md)).
+
+Done when: on the Pixel and the Mac, Start on a task asks how he feels, runs the timer in the Now card, and Done or Stop for now leaves the same time comment in Linear; a timer started on one device shows on the other.
+
+- [x] Timer length on the check-out comment; parser and tests in `rules.ts`
+- [x] Server: a timer start checks out, Keep going extends, Done and Stop check in (`lib/server/now.ts`); a board write ends a stale phone timer; `/api/board` action `extend`
+- [x] Phone: `/` and `/today` are one screen; Now card for every moment; Start sheet with moods and "no timer"; Switch sheet; full-screen focus view with a way back
+- [x] Mac board: Start picker, countdown ring, time's-up card that brings the app forward, Stuck? menu, Stop for now
+- [ ] Publish the Mac board from `board/` (Ashton's go-ahead)
+- [ ] Test on the Pixel, the Mac and the Kindle with a throwaway issue
 
 ## Phase 4: 8:30 pm check-in sets the board (no code)
 

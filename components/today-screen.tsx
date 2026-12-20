@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, ChevronDown, Coffee, Plus, Timer, X } from "lucide-react";
+import { Check, ChevronDown, Coffee, Play, Plus, Settings } from "lucide-react";
 import type { Board, BoardIssue } from "@/lib/server/board/linear";
-import { countText, formatClock } from "@/lib/server/board/rules";
+import { countText } from "@/lib/server/board/rules";
 import { Landscape } from "./art";
 import { Pill } from "./pill";
+import { BottomSheet } from "./start-sheet";
 import { Input } from "./ui/input";
 import { MODES, projectTone } from "./theme";
 
-// The phone Today page. Pure screen: the board comes in as props and every change goes out through onAction, so the
-// design preview can render it with mock data. Linear text is only ever rendered as React text.
+// Focus Buddy's one screen: Now on top (the timer lives there), then the Today list. Pure screen: the board comes in
+// as props and every change goes out through callbacks, so the design preview can render it with mock data. Linear
+// text is only ever rendered as React text.
 
 export type TodayView =
   | { kind: "loading" }
@@ -30,7 +32,14 @@ export type TodayProps = {
   /** Loads the swap list or the break shelf; null when it failed. */
   onLoadPart: (part: "swap" | "break") => Promise<BoardIssue[] | null>;
   onRetry: () => void;
-  onStuck: (id: string) => void;
+  /** The Now card (timer, check-out, break, stuck...). */
+  nowSlot: ReactNode;
+  /** ▶ on a task (Today or the break shelf): open the start sheet. */
+  onStart: (issue: BoardIssue) => void;
+  /** Swap on a Today task: open the swap sheet. */
+  onSwap: (id: string) => void;
+  /** Under everything (notification setup). */
+  footer?: ReactNode;
   /** Focus the capture box (from the Capture shortcut), then call onCaptureFocused. */
   focusCapture?: boolean;
   onCaptureFocused?: () => void;
@@ -93,76 +102,19 @@ function Chip({
 
 /* ---------------- Sections ---------------- */
 
-function CheckedOutCard({
-  co,
-  now,
-  busy,
-  onAction,
-  onStuck,
-  onSwap,
-}: {
-  co: NonNullable<Board["checkedOut"]>;
-  now: number;
-  busy: boolean;
-  onAction: TodayProps["onAction"];
-  onStuck: () => void;
-  onSwap: () => void;
-}) {
-  const started = new Date(co.startedAt);
-  const mins = now > 0 ? Math.max(0, Math.round((now - started.getTime()) / 60000)) : null;
-  return (
-    <section
-      aria-label="Checked out"
-      className="rise relative overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_18px_36px_-20px_rgba(60,40,140,0.8)]"
-      style={{ background: SKY }}
-    >
-      <Landscape tone="steady" className="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-30" />
-      <div className="relative flex flex-col gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">{co.issue.tag}</p>
-          <h2 className="font-display mt-2 text-[2rem] leading-[1.12]">{co.issue.title}</h2>
-          <p className="mt-2 text-sm text-white/80">
-            Checked out {formatClock(started)}
-            {mins !== null && ` · ${mins} min so far`}
-          </p>
-        </div>
-        <Pill variant="light" disabled={busy} onClick={() => onAction({ action: "checkin", mode: "ready" })}>
-          Check in
-        </Pill>
-        <div className="grid grid-cols-2 gap-3">
-          <Pill
-            variant="glass"
-            disabled={busy}
-            onClick={() => onAction({ action: "checkin", mode: "done" })}
-            className="min-h-14! text-base"
-          >
-            <Check className="size-5" /> Done
-          </Pill>
-          <Pill variant="glass" disabled={busy} onClick={onStuck} className="min-h-14! text-base">
-            Stuck?
-          </Pill>
-        </div>
-        {co.onToday && (
-          <Chip tone="dark" disabled={busy} onClick={onSwap} className="mx-auto">
-            Swap
-          </Chip>
-        )}
-      </div>
-    </section>
-  );
-}
-
 function TodayRow({
   issue,
   index,
   busy,
   onAction,
+  onStart,
   onSwap,
 }: {
   issue: BoardIssue;
   index: number;
   busy: boolean;
   onAction: TodayProps["onAction"];
+  onStart: () => void;
   onSwap: () => void;
 }) {
   const tone = projectTone(issue.tag);
@@ -196,9 +148,14 @@ function TodayRow({
       </div>
       {!issue.done && (
         <div className="flex flex-wrap items-center gap-2 pl-14">
-          <Chip disabled={busy} onClick={() => onAction({ action: "checkout", id: issue.id })}>
-            I&apos;m working on it
-          </Chip>
+          <button
+            disabled={busy}
+            onClick={onStart}
+            aria-label={`Start: ${issue.title}`}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#5b3fd0] px-5 text-sm font-semibold text-white shadow-[0_10px_20px_-12px_rgba(91,63,208,0.8)] transition active:scale-[0.98] active:bg-[#4a2fb8] disabled:opacity-60"
+          >
+            <Play className="size-4 fill-current" /> Start
+          </button>
           <Chip tone="quiet" disabled={busy} onClick={onSwap}>
             Swap
           </Chip>
@@ -234,7 +191,7 @@ function IssuePicker({ issues, busy, onPick, label }: { issues: BoardIssue[]; bu
 }
 
 /** Bottom sheet: pick a Ready issue to swap in. `fromId` is the issue being swapped out. */
-function SwapSheet({
+export function SwapSheet({
   fromId,
   busy,
   onLoadPart,
@@ -255,50 +212,34 @@ function SwapSheet({
       live = false;
     };
   }, [onLoadPart]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[#1b1048]/45" />
-      <div
-        role="dialog"
-        aria-label="Swap for another task"
-        className={`rise relative mx-auto flex max-h-[80dvh] w-full max-w-md flex-col gap-3 rounded-t-[2rem] bg-[#faf8ff] px-5 pt-5 shadow-[0_-14px_30px_-18px_rgba(60,40,140,0.55)] ${padBottom}`}
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl">
-            Swap for <em>another</em>
-          </h2>
-          <button aria-label="Close" onClick={onClose} className="flex size-11 items-center justify-center rounded-full bg-white ring-1 ring-[#e3dcf8]">
-            <X className="size-5 text-[#3d2a91]" />
-          </button>
-        </div>
-        <div className="overflow-y-auto">
-          {issues === undefined && <div className="h-16 animate-pulse rounded-2xl bg-[#ece6ff]" />}
-          {issues === null && <p className="py-4 text-center text-sm text-[#6c6290]">Couldn&apos;t load that list. Close this and try again.</p>}
-          {issues && issues.length === 0 && (
-            <p className="py-4 text-center text-sm text-[#6c6290]">Nothing Ready in the current cycle to swap in.</p>
-          )}
-          {issues && issues.length > 0 && (
-            <IssuePicker
-              issues={issues}
-              busy={busy}
-              label="Swap in"
-              onPick={async (i) => {
-                if (await onAction({ action: "swap", id: fromId, newId: i.id })) onClose();
-              }}
-            />
-          )}
-        </div>
-      </div>
-    </div>
+    <BottomSheet
+      label="Swap for another task"
+      onClose={onClose}
+      title={
+        <h2 className="font-display text-2xl">
+          Swap for <em>another</em>
+        </h2>
+      }
+    >
+      {issues === undefined && <div className="h-16 animate-pulse rounded-2xl bg-[#ece6ff]" />}
+      {issues === null && <p className="py-4 text-center text-sm text-[#6c6290]">Couldn&apos;t load that list. Close this and try again.</p>}
+      {issues && issues.length === 0 && <p className="py-4 text-center text-sm text-[#6c6290]">Nothing Ready in the current cycle to swap in.</p>}
+      {issues && issues.length > 0 && (
+        <IssuePicker
+          issues={issues}
+          busy={busy}
+          label="Swap in"
+          onPick={async (i) => {
+            if (await onAction({ action: "swap", id: fromId, newId: i.id })) onClose();
+          }}
+        />
+      )}
+    </BottomSheet>
   );
 }
 
-function BreakShelf({ busy, onLoadPart, onAction }: { busy: boolean; onLoadPart: TodayProps["onLoadPart"]; onAction: TodayProps["onAction"] }) {
+function BreakShelf({ busy, onLoadPart, onStart }: { busy: boolean; onLoadPart: TodayProps["onLoadPart"]; onStart: TodayProps["onStart"] }) {
   const [open, setOpen] = useState(false);
   const [issues, setIssues] = useState<BoardIssue[] | null | undefined>(undefined);
   function toggle() {
@@ -327,9 +268,10 @@ function BreakShelf({ busy, onLoadPart, onAction }: { busy: boolean; onLoadPart:
             <IssuePicker
               issues={issues}
               busy={busy}
-              label="Take a break with"
-              onPick={async (i) => {
-                if (await onAction({ action: "break", id: i.id })) setOpen(false);
+              label="Start"
+              onPick={(i) => {
+                setOpen(false);
+                onStart(i);
               }}
             />
           )}
@@ -423,7 +365,12 @@ function Header({ now, count }: { now: number; count?: string }) {
       <div className={`relative z-10 mx-auto w-full max-w-md px-6 pb-28 ${padTop}`}>
         <div className="flex min-h-11 items-center justify-between">
           <span className="text-sm font-medium text-white/80">{now > 0 ? dateLine(now) : " "}</span>
-          {count && <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold ring-1 ring-white/30">{count}</span>}
+          <div className="flex items-center gap-2">
+            {count && <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold ring-1 ring-white/30">{count}</span>}
+            <Link href="/settings" aria-label="Settings" className="flex size-11 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30">
+              <Settings className="size-5" />
+            </Link>
+          </div>
         </div>
         <h1 className="font-display mt-4 text-[2.5rem] leading-[1.08]">
           <em>Today</em>
@@ -445,9 +392,8 @@ function Sheet({ children }: { children: ReactNode }) {
 }
 
 export function TodayScreen(props: TodayProps) {
-  const { view, busy, message, onAction, onLoadPart, onRetry, onStuck } = props;
+  const { view, busy, message, onAction, onLoadPart, onRetry, onStart, onSwap } = props;
   const now = useNow(props.nowOverride);
-  const [swapFrom, setSwapFrom] = useState<string | null>(null);
   const board = view.kind === "board" ? view.board : null;
 
   return (
@@ -460,9 +406,10 @@ export function TodayScreen(props: TodayProps) {
           </p>
         )}
 
+        {props.nowSlot}
+
         {view.kind === "loading" && (
           <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
-            <div className="h-56 animate-pulse rounded-[2rem] bg-[#ddd3ff]" />
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-24 animate-pulse rounded-[1.75rem] bg-[#ece6ff]" />
             ))}
@@ -480,29 +427,26 @@ export function TodayScreen(props: TodayProps) {
 
         {view.kind === "linearOnly" && (
           <p className="rounded-[1.75rem] bg-white p-5 text-center text-[#3a3166]">
-            Today needs Linear. This page is off while tasks come from Notion.
+            The Today list needs Linear. While tasks come from Notion, start a timer above and it picks your next task.
           </p>
         )}
 
         {board && (
           <>
-            {board.checkedOut && (
-              <CheckedOutCard
-                co={board.checkedOut}
-                now={now}
-                busy={busy}
-                onAction={onAction}
-                onStuck={() => onStuck(board.checkedOut!.issue.id)}
-                onSwap={() => setSwapFrom(board.checkedOut!.issue.id)}
-              />
-            )}
-
             {board.today.length > 0 && (
               <section className="flex flex-col gap-3">
                 <h2 className="px-1 text-sm text-[#6c6290]">On your list</h2>
                 <ul className="flex flex-col gap-3">
                   {board.today.map((i, n) => (
-                    <TodayRow key={i.id} issue={i} index={n} busy={busy} onAction={onAction} onSwap={() => setSwapFrom(i.id)} />
+                    <TodayRow
+                      key={i.id}
+                      issue={i}
+                      index={n}
+                      busy={busy}
+                      onAction={onAction}
+                      onStart={() => onStart(i)}
+                      onSwap={() => onSwap(i.id)}
+                    />
                   ))}
                 </ul>
               </section>
@@ -520,24 +464,14 @@ export function TodayScreen(props: TodayProps) {
               </Pill>
             )}
 
-            <Link
-              href="/"
-              className="flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-white/70 px-6 text-lg font-semibold text-[#3d2a91] ring-1 ring-[#cfc4f5] transition active:scale-[0.98] active:bg-white"
-            >
-              <Timer className="size-5" /> Start a timer
-            </Link>
-
             <CaptureBox busy={busy} onAction={onAction} focus={props.focusCapture} onFocused={props.onCaptureFocused} />
-            <BreakShelf busy={busy} onLoadPart={onLoadPart} onAction={onAction} />
+            <BreakShelf busy={busy} onLoadPart={onLoadPart} onStart={onStart} />
 
             {board.followUps.length > 0 && <FollowUps issues={board.followUps} busy={busy} onAction={onAction} />}
           </>
         )}
+        {props.footer}
       </Sheet>
-
-      {swapFrom && (
-        <SwapSheet fromId={swapFrom} busy={busy} onLoadPart={onLoadPart} onAction={onAction} onClose={() => setSwapFrom(null)} />
-      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authedDb, unauthorized, type SessionRow } from "@/lib/server/api";
 import { markWaiting } from "@/lib/server/tasks";
+import { linkEnd } from "@/lib/server/now";
 
 // "Moved it forward": the task can't be finished yet. It goes off Today with a note
 // (Notion: Waiting On; Linear: a comment), and this block ends without counting as done.
@@ -15,7 +16,10 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ ok: true, ignored: true });
 
   let notionFailed = false;
-  if (session.notion_task_id) notionFailed = !(await markWaiting(session.notion_task_id, note ?? ""));
+  if (session.notion_task_id) {
+    await linkEnd(session.notion_task_id, "ready"); // off the clock first, with its time
+    notionFailed = !(await markWaiting(session.notion_task_id, note ?? ""));
+  }
 
   await db
     .from("sessions")

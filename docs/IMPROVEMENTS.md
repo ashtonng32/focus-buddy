@@ -1,6 +1,6 @@
 # Focus Buddy: improvements
 
-Updated: 2026-12-10
+Updated: 2026-12-20
 
 Known weaknesses and things worth doing better. Add a row whenever a change accepts a weakness. Tick rows when fixed; never delete them.
 
@@ -14,3 +14,7 @@ Known weaknesses and things worth doing better. Add a row whenever a change acce
 | [ ] | I6 | `/api/board`'s 10 s cache and write queue are per server instance | Module memory; one user, and every POST returns a fresh board | A shared cache (or none) and a Linear-side guard if two instances ever write at once | Later | Today page review 2026-12-10 |
 | [ ] | I7 | `/api/board` reports any failed issue lookup as "Couldn't find that issue." even when Linear is down | Linear's not-found and network errors aren't told apart | Map Linear's not-found error only; others get "Linear didn't answer" | Later | Today page review 2026-12-10 |
 | [ ] | I8 | No Content-Security-Policy, HSTS or frame-ancestors headers in `next.config.ts` | Existing app setting, not from the Today page | Add `headers()` in `next.config.ts` | Before launch | Security review 2026-12-10 |
+| [ ] | I9 | A timer started on the Mac board sends no phone notification | The artifact can't reach Focus Buddy's server ([0004](decisions/0004-timers-use-checked-out-issue.md)); the installed app comes forward at time's up instead | The phone page (or a cron) creates a session for a Linear timer it finds with none | Later | [0013](decisions/0013-timer-is-checkout.md) |
+| [ ] | I10 | Checking in on the Mac doesn't end a running phone timer until the phone's next board action; its notification can still come | Reading Linear on every `/api/state` poll would slow the Kindle; a failed check-out at start would look the same as a Mac check-in | Store whether the start's check-out saved on the session, then reconcile on `/api/board` GET | Later | [0013](decisions/0013-timer-is-checkout.md) |
+| [ ] | I11 | Timer lengths exist twice: Focus Buddy Settings and the Mac board's `CONFIG.TIMERS` | The artifact can't read Settings | Write the lengths into a Linear document both read | Later | [0013](decisions/0013-timer-is-checkout.md) |
+| [ ] | I12 | Starting a timer from the Kindle now waits on Linear writes (check-out) before it answers | Timer = check-out (0013); writes are best-effort but not backgrounded | Run the check-out after the response (`after()`) | Later | [0013](decisions/0013-timer-is-checkout.md) |

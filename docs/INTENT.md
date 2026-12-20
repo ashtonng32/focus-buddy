@@ -1,6 +1,6 @@
 # Focus Buddy: intent
 
-Updated: 2026-12-10
+Updated: 2026-12-20
 
 ## Why it exists
 
@@ -16,7 +16,7 @@ One user: Ashton. He uses it on his Mac, his Pixel 10 Pro, and a Kindle on his d
 - Check out one task at a time; time spent adds up on the Linear issue.
 - Capture a new thought from the board without it landing on today's list. Phone capture is later.
 - Keep side projects on a separate Break shelf so they don't crowd the board.
-- Timers started from Stuck? or the Kindle attach to the checked-out task.
+- Timers and the task list are one thing: starting a timer on a task checks it out, and Done or Stop for now checks it in ([0013](decisions/0013-timer-is-checkout.md)).
 - Linear stays the one source of truth. The board stores no tasks of its own.
 
 ## Non-goals

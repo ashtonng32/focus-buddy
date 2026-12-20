@@ -115,9 +115,47 @@ export function formatStamp(d: Date, tz = TIMEZONE): string {
 
 /* ---------------- Check-out comments (decision 0003) ---------------- */
 
-export const checkoutComment = (at: Date) => `Checked out ${formatStamp(at)}`;
-
 export const minutesBetween = (start: Date, end: Date) => Math.max(0, Math.round((end.getTime() - start.getTime()) / 60000));
+
+
+/* ---------------- Timers ride on the check-out comment ----------------
+ * Starting a timer is checking out (Ashton, 2026-12-20). The timer's length goes on the open comment, counted from the
+ * check-out time, so both boards and the phone read the same clock: "Checked out Dec 14 9:05 am · Steady timer, 50 min".
+ * Keep going rewrites the length. No timer: the comment has no tail. */
+
+export type TimerMode = "low" | "steady" | "flow";
+export type Timer = { mode: TimerMode | null; minutes: number };
+const MODE_WORD: Record<TimerMode, string> = { low: "Low", steady: "Steady", flow: "Flow" };
+export const MAX_TIMER_MIN = 24 * 60;
+
+const timerTail = (t: Timer | null | undefined) =>
+  t ? ` · ${t.mode ? `${MODE_WORD[t.mode]} timer` : "Timer"}, ${Math.round(t.minutes)} min` : "";
+
+/** The open comment, with the timer's length from check-out when there is one. */
+export const checkoutComment = (at: Date, timer?: Timer | null) => `Checked out ${formatStamp(at)}${timerTail(timer)}`;
+
+/** The timer on an open check-out comment, or null (no timer, a closed comment, or not a check-out comment). */
+export function parseTimer(body: string | null | undefined): Timer | null {
+  const t = (body ?? "").trim();
+  if (!/^checked out\b/i.test(t) || /checked in/i.test(t)) return null;
+  const m = t.match(/·\s*(?:(low|steady|flow)\s+)?timer,\s*(\d{1,4})\s*min\b/i);
+  if (!m) return null;
+  const minutes = Number(m[2]);
+  if (!(minutes > 0) || minutes > MAX_TIMER_MIN) return null;
+  return { mode: m[1] ? (m[1].toLowerCase() as TimerMode) : null, minutes };
+}
+
+/** When the timer runs out: check-out time plus its length. */
+export const timerEnds = (startedAt: Date, t: Timer) => new Date(startedAt.getTime() + t.minutes * 60_000);
+
+/**
+ * A timer that runs out `more` minutes from now, as a length from check-out. Used to start a timer on a task that is
+ * already checked out, and for Keep going.
+ */
+export function timerFromNow(startedAt: Date, now: Date, more: number, mode: TimerMode | null): Timer {
+  const minutes = Math.min(MAX_TIMER_MIN, minutesBetween(startedAt, now) + Math.max(1, Math.round(more)));
+  return { mode, minutes };
+}
 
 export const checkinComment = (start: Date, end: Date) =>
   `Checked out ${formatClock(start)} – checked in ${formatClock(end)} (${minutesBetween(start, end)} min)`;

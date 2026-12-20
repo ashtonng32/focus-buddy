@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authedDb, loadSettings, unauthorized, type SessionRow } from "@/lib/server/api";
 import { markDone } from "@/lib/server/tasks";
+import { linkEnd, linkExtend } from "@/lib/server/now";
 
 type Action = "keep_going" | "done" | "stuck" | "back";
 
@@ -36,6 +37,7 @@ export async function POST(req: Request) {
           Number(session.focus_total_ms) + (new Date(session.ends_at).getTime() - new Date(session.started_at).getTime()),
       })
       .eq("id", session.id);
+    if (session.notion_task_id) await linkExtend(session.notion_task_id, Number(settings.keepgoing_min));
   } else if (action === "back") {
     // "I'm back" ends a break; nothing further to handle.
     await db.from("sessions").update({ status: "done", handled_at: new Date().toISOString() }).eq("id", session.id);
@@ -49,7 +51,11 @@ export async function POST(req: Request) {
         .not("notion_task_id", "is", null);
     }
   } else if (action === "done") {
-    if (session.notion_task_id) notionFailed = !(await markDone(session.notion_task_id));
+    if (session.notion_task_id) {
+      // The checked-out task checks in as Done (with its time comment); any other task is just marked Done.
+      const checkedIn = await linkEnd(session.notion_task_id, "done");
+      notionFailed = checkedIn === null || (!checkedIn && !(await markDone(session.notion_task_id)));
+    }
     await db.from("sessions").update({ status: "done", notion_failed: notionFailed }).eq("id", session.id);
   } else {
     await db.from("sessions").update({ status: "stuck" }).eq("id", session.id);
