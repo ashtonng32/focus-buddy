@@ -9,12 +9,10 @@
 - Both boards follow the same rules (0003, 0006, 0008, 0011); the rules live twice on purpose (0010, IMPROVEMENTS I5).
 - Phone page reads were checked against live Linear; its writes and the Mac app's desktop features have not been tried yet.
 
-## Latest: one screen, timer = check-out (branch `claude/ecstatic-bell-a7922v`)
+## Latest: Mac app is Focus Buddy, with a timer in Stuck? (branch `claude/ecstatic-bell-a7922v`)
 
-- [0013](decisions/0013-checkout-and-timer-separate.md): starting a timer checks the task out; Done and Stop for now check it in with the time comment. The timer length rides on the check-out comment, so both boards show the same clock.
-- Phone: `/` and `/today` are one screen. Now card on top (timer, time's up, break, stuck, done), Start on every task. Design preview: `/preview?s=timer` (also `timeup`, `checkedout`, `stuck`, `done`, `back`, `break`, `start`, `switch`, `notion`) with `DEV_PREVIEW=1`.
-- Mac board: Start picker, countdown, time's-up card, Stuck? menu. Not published to the artifact yet.
-- Checked with mocked APIs and a stubbed connector only; no live Linear writes yet.
+- [0014](decisions/0014-mac-board-focus-timer.md): the installed Mac app is renamed Focus Buddy. Stuck? > Start a timer opens a mood picker (10, 50, 90 min), a ring and a time's-up card. No Linear writes except Done. Live as version `1797800441-e6c2`.
+- `board/index.html` now matches the live page (it had a break timer, Talk it through and Moved it forward that weren't in the repo).
 
 ## Latest: one phone screen (branch `claude/ecstatic-bell-a7922v`)
 
@@ -27,7 +25,7 @@
 Ashton:
 1. On the Pixel, refresh or reinstall Focus Buddy so it opens on Today; try check out, check in, Done, Swap, Hide and capture (also the long-press Capture shortcut) on a throwaway issue.
 2. Check out on the phone and see it on the Mac board, and the other way round; start a timer on the Kindle and see the checked-out task.
-3. Install the Mac board; try Float on top, the window sizing, the menu-bar item and Alt+Shift+T.
+3. In the Mac app (quit and reopen to load the new version): Stuck? > Start a timer, then Keep going, Stop and Done. Try Float on top, the window sizing, the menu-bar item and Alt+Shift+T.
 
 Then: Phase 4 (8:30 pm check-in sets the board and keeps Ready stocked) when Duet work restarts. Before any wider launch: IMPROVEMENTS I8 (security headers).
 

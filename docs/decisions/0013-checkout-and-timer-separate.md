@@ -10,7 +10,7 @@ The timer (mood picker, Supabase sessions) and the Today board (Linear) felt lik
 - **One phone screen** (agent): `/` and `/today` are the same page. A Now card on top changes with the moment: nothing checked out, checked out, timer, time's up, break, stuck, talk it through, back to it, done. The full-screen focus view is one tap away and comes back to Today. The mood-first start screen and the separate Done, Stuck, Back-to-task and Talk screens are gone.
 - **Where they meet** (agent): Done on a timer for the checked-out task checks it in as Done with the time comment (before, it only set Done and left the check-out comment open). Moved it forward checks it in as Ready before it leaves Today.
 - **Words** (agent): "Check in" is only for the task; the timer's button is "Stop the timer".
-- **Mac board unchanged.** Its Stuck? link opens Focus Buddy with `?task=`, which now opens the timer picker for that task.
+- **Mac board unchanged** at the time. Superseded the same day by [0014](0014-mac-board-focus-timer.md): the Mac app has its own timer under Stuck?. The phone still opens the timer picker for `?task=ASH-123`.
 
 ## Why
 Ashton works checked out most of the time; the timer is a tool for getting unstuck, not the way to start work.
